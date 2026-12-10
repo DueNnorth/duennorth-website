@@ -1,0 +1,426 @@
+/* ===================================
+   Due Nnorth Digital — Global Styles
+   v3.2: Correct divider centering
+   =================================== */
+
+/* --- CSS Variables --- */
+:root {
+  /* Brand Colors */
+  --color-green: #2F5233;
+  --color-green-light: #3d6b42;
+  --color-green-dark: #243f28;
+  --color-green-muted: rgba(47, 82, 51, 0.06);
+  --color-amber: #E8A838;
+  --color-amber-light: #f0bc5c;
+  --color-amber-dark: #d4952a;
+  --color-purple: #7018d7;
+  --color-purple-dark: #5a13ad;
+  --color-purple-light: #8a3fe0;
+
+  /* Neutral Colors */
+  --color-white: #ffffff;
+  --color-off-white: #f9f8f5;
+  --color-cream: #f4f1eb;
+  --color-gray-100: #f1efe9;
+  --color-gray-200: #e2dfd8;
+  --color-gray-300: #c5c1b8;
+  --color-gray-500: #7a766d;
+  --color-gray-700: #4a473f;
+  --color-gray-900: #2a2824;
+
+  /* Typography */
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-heading: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+
+  /* Layout */
+  --max-width: 1200px;
+  --max-width-narrow: 800px;
+  --header-height: 80px;
+
+  /* Borders & Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(42, 40, 36, 0.06);
+  --shadow-md: 0 4px 16px rgba(42, 40, 36, 0.08);
+  --shadow-lg: 0 8px 32px rgba(42, 40, 36, 0.1);
+}
+
+/* --- Reset & Base --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-gray-900);
+  background-color: var(--color-off-white);
+  /* Parallax topo background — fixed behind everything */
+  background-image: url('/topo-background.png');
+  background-size: 600px;
+  background-repeat: repeat;
+  background-attachment: fixed;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-green);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--color-amber-dark);
+}
+
+/* --- Typography --- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-green);
+  line-height: 1.15;
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  margin-bottom: var(--space-lg);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  margin-bottom: var(--space-md);
+}
+
+h3 {
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+p {
+  margin-bottom: var(--space-md);
+  max-width: 65ch;
+}
+
+/* --- Utility Classes --- */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.container--narrow {
+  max-width: var(--max-width-narrow);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-center p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --- Sections --- */
+.section {
+  position: relative;
+  padding: var(--space-5xl) 0;
+}
+
+/* Transparent sections — topo parallax shows through */
+.section--transparent {
+  background: transparent;
+}
+
+/* Solid colored sections — cover the topo */
+.section--green {
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+.section--green h2,
+.section--green h3 {
+  color: var(--color-white);
+}
+
+.section--green p {
+  color: var(--color-gray-200);
+}
+
+.section--purple {
+  background-color: var(--color-purple);
+  color: var(--color-white);
+}
+
+.section--purple h2 {
+  color: var(--color-white);
+}
+
+.section--purple p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.section--cream {
+  background-color: var(--color-cream);
+}
+
+/* -------------------------------------------------------
+   BIDIRECTIONAL DIVIDERS — centered on section boundaries
+
+   Divider images are:
+     treeline-bi:  1344×572  → ~511px tall at 1200w (half ≈ 255px)
+     mountain-bi:  1344×397  → ~354px tall at 1200w (half ≈ 177px)
+
+   To center the solid band on the seam, we use negative
+   margins of approximately half the rendered height.
+
+   Sections adjacent to dividers get extra padding so
+   content doesn't hide behind the overlapping art.
+   ------------------------------------------------------- */
+.divider-wrap {
+  position: relative;
+  z-index: 2;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.divider-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Treeline-bi: ~511px tall → half ≈ 255px */
+.divider-wrap--treeline {
+  margin-top: -255px;
+  margin-bottom: -255px;
+}
+
+/* Mountain-bi: ~354px tall → half ≈ 177px */
+.divider-wrap--mountain {
+  margin-top: -177px;
+  margin-bottom: -177px;
+}
+
+/* One-directional treeline-down: ~219px tall.
+   Sits at the bottom of a section and overlaps into
+   the next. Only the bottom half needs to overlap. */
+.divider-wrap--treeline-down {
+  margin-top: 0;
+  margin-bottom: -110px;
+}
+
+/* Sections next to dividers need enough padding so their
+   content stays clear of the overlapping divider art.
+   The padding only needs to exceed the overlap amount —
+   keep it tight so the page doesn't feel stretched. */
+.section--pad-after-treeline {
+  padding-top: calc(var(--space-3xl) + 220px);
+}
+
+.section--pad-before-treeline {
+  padding-bottom: calc(var(--space-3xl) + 220px);
+}
+
+.section--pad-after-mountain {
+  padding-top: calc(var(--space-3xl) + 140px);
+}
+
+.section--pad-before-mountain {
+  padding-bottom: calc(var(--space-3xl) + 140px);
+}
+
+.section--pad-after-treeline-down {
+  padding-top: calc(var(--space-3xl) + 80px);
+}
+
+/* -------------------------------------------------------
+   TRAIL ACCENT — decorative underline / flourish
+
+   Not a section divider (transparent gaps). Used as
+   an accent graphic under headings within sections.
+   ------------------------------------------------------- */
+.trail-accent {
+  width: 200px;
+  height: auto;
+  margin: var(--space-sm) auto var(--space-xl);
+  display: block;
+  opacity: 0.75;
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 2px solid transparent;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+.btn--primary {
+  background-color: var(--color-amber);
+  color: var(--color-gray-900);
+  border-color: var(--color-amber);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-amber-dark);
+  border-color: var(--color-amber-dark);
+  color: var(--color-gray-900);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-green);
+  border-color: var(--color-green);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+.btn--white {
+  background-color: var(--color-white);
+  color: var(--color-purple);
+  border-color: var(--color-white);
+}
+
+.btn--white:hover {
+  background-color: var(--color-cream);
+  border-color: var(--color-cream);
+  color: var(--color-purple-dark);
+}
+
+/* --- Screen Reader Only --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* --- Skip Link --- */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-md);
+  background: var(--color-green);
+  color: var(--color-white);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: var(--space-md);
+  color: var(--color-white);
+}
+
+/* --- Mobile ---
+   Images scale down on smaller screens, so the
+   rendered heights drop. Reduce overlap and padding
+   proportionally. At 768px, images are ~57% of
+   their 1200px size. */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .section {
+    padding: var(--space-3xl) 0;
+  }
+
+  .divider-wrap--treeline {
+    margin-top: -145px;
+    margin-bottom: -145px;
+  }
+
+  .divider-wrap--mountain {
+    margin-top: -100px;
+    margin-bottom: -100px;
+  }
+
+  .divider-wrap--treeline-down {
+    margin-bottom: -63px;
+  }
+
+  .section--pad-after-treeline {
+    padding-top: calc(var(--space-xl) + 125px);
+  }
+
+  .section--pad-before-treeline {
+    padding-bottom: calc(var(--space-xl) + 125px);
+  }
+
+  .section--pad-after-mountain {
+    padding-top: calc(var(--space-xl) + 80px);
+  }
+
+  .section--pad-before-mountain {
+    padding-bottom: calc(var(--space-xl) + 80px);
+  }
+
+  .section--pad-after-treeline-down {
+    padding-top: calc(var(--space-xl) + 45px);
+  }
+
+  .trail-accent {
+    width: 150px;
+  }
+}

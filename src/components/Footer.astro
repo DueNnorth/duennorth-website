@@ -1,0 +1,241 @@
+---
+/* Footer Component — v3.3
+   Green background with treeline-up at the top.
+   The treeline-up has a large negative margin-top that pulls it
+   entirely into the purple CTA section above, creating a seamless
+   transition. Its z-index keeps it above both backgrounds. */
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <!-- Treeline-up: pulled up into the purple section above via
+       negative margin-top. z-index keeps it above both backgrounds. -->
+  <img
+    src="/treeline-up.png"
+    alt=""
+    role="presentation"
+    class="footer__treeline"
+    aria-hidden="true"
+  />
+  <div class="container footer__grid">
+
+    <!-- Column 1: Brand -->
+    <div class="footer__brand">
+      <img
+        src="/DND_Logo_Transparent.png"
+        alt="Due Nnorth Digital compass logo"
+        width="56"
+        height="56"
+        class="footer__logo"
+      />
+      <p>Helping Treasure Valley businesses get found — on search engines and in AI recommendations.</p>
+    </div>
+
+    <!-- Column 2: Navigation -->
+    <div class="footer__links">
+      <h3>Explore</h3>
+      <ul role="list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/work">Work</a></li>
+        <li><a href="/scanner">Scanner</a></li>
+        <li><a href="/blog">Blog</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Contact Info -->
+    <div class="footer__contact">
+      <h3>Get in Touch</h3>
+      <ul role="list">
+        <li>
+          <a href="mailto:daniel@duennorth.com">daniel@duennorth.com</a>
+        </li>
+        <li>Nampa, Idaho</li>
+        <li>Serving the Treasure Valley</li>
+      </ul>
+    </div>
+
+    <!-- Column 4: Company -->
+    <div class="footer__legal">
+      <h3>Company</h3>
+      <ul role="list">
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer__bottom container">
+    <p>&copy; {currentYear} Due Nnorth Digital. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- LocalBusiness Schema Markup (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Due Nnorth Digital",
+  "description": "SEO, AI visibility, and digital presence consulting for small businesses in Idaho's Treasure Valley. We help local businesses get found on Google, Maps, and AI assistants like ChatGPT, Claude, and Gemini.",
+  "url": "https://duennorth.com",
+  "email": "daniel@duennorth.com",
+  "areaServed": [
+    {
+      "@type": "City",
+      "name": "Nampa",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Caldwell",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Meridian",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Boise",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Eagle",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Star",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    },
+    {
+      "@type": "City",
+      "name": "Kuna",
+      "containedInPlace": { "@type": "State", "name": "Idaho" }
+    }
+  ],
+  "founder": {
+    "@type": "Person",
+    "name": "Daniel Nnorth"
+  },
+  "knowsAbout": [
+    "Search Engine Optimization",
+    "AI Visibility Optimization",
+    "Local SEO",
+    "Google Business Profile Optimization",
+    "Website Development",
+    "Digital Presence Management"
+  ]
+}
+</script>
+
+<style>
+  .footer {
+    background-color: var(--color-green);
+    color: var(--color-white);
+    padding: 0;  /* treeline handles the top; grid gets its own padding */
+  }
+
+  /* treeline-up: 2069×377 → ~219px rendered height at full width.
+     Negative margin-top pulls it entirely up into the purple CTA
+     section above. The CTA section has matching padding-bottom so
+     the treeline sits against purple, not empty space. */
+  .footer__treeline {
+    width: 100%;
+    height: auto;
+    display: block;
+    position: relative;
+    z-index: 2;
+    margin-top: -219px;
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: var(--space-2xl);
+    padding-top: var(--space-3xl);
+  }
+
+  .footer__logo {
+    margin-bottom: var(--space-md);
+    border-radius: 50%;
+    background-color: var(--color-white);
+    padding: 4px;
+  }
+
+  .footer__brand p {
+    color: var(--color-gray-300);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .footer h3 {
+    color: var(--color-amber);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-md);
+  }
+
+  .footer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .footer a {
+    color: var(--color-gray-200);
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+  }
+
+  .footer a:hover {
+    color: var(--color-amber);
+  }
+
+  .footer li {
+    color: var(--color-gray-300);
+    font-size: 0.9rem;
+  }
+
+  .footer__bottom {
+    margin-top: var(--space-2xl);
+    padding: var(--space-lg) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .footer__bottom p {
+    font-size: 0.8rem;
+    color: var(--color-gray-300);
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .footer__treeline {
+      margin-top: -125px;  /* 219 × 0.57 */
+    }
+
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

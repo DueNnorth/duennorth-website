@@ -1,0 +1,227 @@
+---
+// Header.astro — Sticky navigation with scroll-triggered shadow
+---
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header" id="site-header">
+  <div class="container header__inner">
+    <a href="/" class="header__brand" aria-label="Due Nnorth Digital — Home">
+      <img
+        src="/DND_Logo_Transparent.png"
+        alt="Due Nnorth Digital compass logo"
+        class="header__logo"
+        width="48"
+        height="48"
+      />
+      <span class="header__wordmark">Due Nnorth Digital</span>
+    </a>
+
+    <button
+      class="header__toggle"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+    >
+      <span class="header__toggle-bar"></span>
+      <span class="header__toggle-bar"></span>
+      <span class="header__toggle-bar"></span>
+    </button>
+
+    <nav class="header__nav" id="primary-nav" aria-label="Primary navigation">
+      <ul class="header__links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/work">Work</a></li>
+        <li><a href="/scanner">Scanner</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li>
+          <a href="/contact" class="btn btn--primary header__cta">
+            Free Consultation
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: box-shadow 0.3s ease;
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+  }
+
+  .site-header.scrolled {
+    box-shadow: 0 2px 16px rgba(42, 40, 36, 0.1);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Brand */
+  .header__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .header__logo {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .header__wordmark {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    color: var(--color-green);
+    letter-spacing: 0.01em;
+  }
+
+  /* Nav links */
+  .header__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    list-style: none;
+  }
+
+  .header__links a {
+    color: var(--color-gray-700);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: var(--space-xs) 0;
+    position: relative;
+    transition: color 0.2s ease;
+  }
+
+  .header__links a:not(.header__cta)::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-amber);
+    transition: width 0.25s ease;
+  }
+
+  .header__links a:not(.header__cta):hover {
+    color: var(--color-green);
+  }
+
+  .header__links a:not(.header__cta):hover::after {
+    width: 100%;
+  }
+
+  .header__cta {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  /* Hamburger */
+  .header__toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-sm);
+    z-index: 110;
+  }
+
+  .header__toggle-bar {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-green);
+    transition: all 0.3s ease;
+    border-radius: 1px;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .header__wordmark {
+      display: none;
+    }
+
+    .header__toggle {
+      display: flex;
+    }
+
+    .header__nav {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 280px;
+      height: 100vh;
+      background-color: var(--color-white);
+      box-shadow: -4px 0 24px rgba(42, 40, 36, 0.12);
+      transition: right 0.3s ease;
+      padding: calc(var(--header-height) + var(--space-xl)) var(--space-xl) var(--space-xl);
+    }
+
+    .header__nav.open {
+      right: 0;
+    }
+
+    .header__links {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .header__links a {
+      font-size: 1.1rem;
+    }
+
+    /* X animation */
+    .header__toggle.active .header__toggle-bar:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .header__toggle.active .header__toggle-bar:nth-child(2) {
+      opacity: 0;
+    }
+
+    .header__toggle.active .header__toggle-bar:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+</style>
+
+<script>
+  // Scroll shadow
+  const header = document.getElementById('site-header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 10) {
+      header?.classList.add('scrolled');
+    } else {
+      header?.classList.remove('scrolled');
+    }
+  }, { passive: true });
+
+  // Mobile menu
+  const toggle = document.querySelector('.header__toggle');
+  const nav = document.getElementById('primary-nav');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = nav?.classList.toggle('open');
+    toggle.classList.toggle('active');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+  });
+</script>
