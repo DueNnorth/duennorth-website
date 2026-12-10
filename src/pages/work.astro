@@ -1,0 +1,170 @@
+---
+// src/pages/work.astro — Case Studies / Work page v1.0
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Our Work — Case Studies | Due Nnorth Digital"
+  description="See how Due Nnorth Digital helps small businesses in the Treasure Valley improve their search visibility, AI presence, and website performance."
+>
+
+    <!-- ==============================
+         1. HERO — topo parallax shows through
+         ============================== -->
+    <section class="hero section section--transparent section--pad-before-treeline">
+      <div class="container text-center">
+        <p class="hero__label">Our Work</p>
+        <h1>Real Results for<br />Real Businesses</h1>
+        <img
+          src="/trail-divider-bi.png"
+          alt=""
+          role="presentation"
+          class="trail-accent"
+        />
+        <p class="hero__sub">
+          Every project follows the same process: audit what's there, fix
+          what's broken, and build what's missing. Here's what that looks
+          like in practice.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Hero / Case Studies
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         2. CASE STUDIES GRID — cream background
+         ============================== -->
+    <section class="section section--cream section--pad-after-treeline section--pad-before-treeline">
+      <div class="container">
+        <div class="case-studies-empty">
+          <h2>Case Studies Are on the Way</h2>
+          <p>
+            We're currently working with our first clients in the Treasure
+            Valley. As those projects wrap up and results come in, each one
+            will be documented here — the challenge, what we did, and the
+            measurable outcomes.
+          </p>
+          <p>
+            In the meantime, you're already looking at our work. This website
+            was built by Due Nnorth Digital using the same practices we bring
+            to every client project.
+          </p>
+          <a href="/contact" class="btn btn--primary">Get on the Waitlist</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Case Studies / CTA
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         3. BOTTOM CTA — solid purple
+         ============================== -->
+    <section class="section section--purple section--pad-after-treeline cta-bottom">
+      <div class="container text-center">
+        <h2>Want Your Business Here?</h2>
+        <p>
+          Book a free consultation and let's talk about what we can do
+          for your online presence.
+        </p>
+        <a href="/contact" class="btn btn--white">Book Your Free Consultation</a>
+      </div>
+    </section>
+
+</Layout>
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    padding-top: calc(var(--space-5xl) + var(--header-height));
+    overflow: hidden;
+  }
+
+  .hero__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero h1 {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__sub {
+    font-size: 1.15rem;
+    color: var(--color-gray-500);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* --- Section Label --- */
+  .section__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-sm);
+  }
+
+  /* --- Case Studies Empty State --- */
+  .case-studies-empty {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .case-studies-empty h2 {
+    margin-bottom: var(--space-lg);
+  }
+
+  .case-studies-empty p {
+    color: var(--color-gray-700);
+    font-size: 1.05rem;
+    margin-bottom: var(--space-lg);
+  }
+
+  .case-studies-empty .btn {
+    margin-top: var(--space-sm);
+  }
+
+  /* --- Bottom CTA --- */
+  .cta-bottom {
+    padding-bottom: 18.22vw;
+  }
+
+  .cta-bottom p {
+    max-width: 520px;
+    margin: 0 auto var(--space-xl);
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: calc(var(--space-3xl) + var(--header-height));
+    }
+
+    .hero__sub {
+      font-size: 1.05rem;
+    }
+
+    .case-studies-empty p {
+      font-size: 1rem;
+    }
+  }
+</style>
