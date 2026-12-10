@@ -138,20 +138,35 @@ const currentYear = new Date().getFullYear();
   .footer {
     background-color: var(--color-green);
     color: var(--color-white);
-    padding: 0;  /* treeline handles the top; grid gets its own padding */
+    padding: 0;
+    position: relative;
   }
 
-  /* treeline-up: 2069×377 → ~219px rendered height at full width.
+  /* Green strip that extends above the footer's box, painted
+     behind the treeline image (z-index 1 vs treeline's 2).
+     Covers any sub-pixel gap between the treeline bottom and
+     the footer edge so purple never peeks through. */
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background-color: var(--color-green);
+    z-index: 1;
+  }
+
+  /* treeline-up: 2069×377, aspect ratio = 18.22vw.
      Negative margin-top pulls it entirely up into the purple CTA
-     section above. The CTA section has matching padding-bottom so
-     the treeline sits against purple, not empty space. */
+     section above. Uses vw so it stays synced at every resolution. */
   .footer__treeline {
     width: 100%;
     height: auto;
     display: block;
     position: relative;
     z-index: 2;
-    margin-top: -219px;
+    margin-top: -18.22vw;
   }
 
   .footer__grid {
@@ -219,10 +234,6 @@ const currentYear = new Date().getFullYear();
   }
 
   @media (max-width: 768px) {
-    .footer__treeline {
-      margin-top: -125px;  /* 219 × 0.57 */
-    }
-
     .footer__grid {
       grid-template-columns: 1fr 1fr;
       gap: var(--space-xl);

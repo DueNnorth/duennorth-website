@@ -1,6 +1,6 @@
 /* ===================================
    Due Nnorth Digital — Global Styles
-   v3.2: Correct divider centering
+   v3.3: Viewport-relative divider centering
    =================================== */
 
 /* --- CSS Variables --- */
@@ -208,15 +208,16 @@ p {
 /* -------------------------------------------------------
    BIDIRECTIONAL DIVIDERS — centered on section boundaries
 
-   Divider images are:
-     treeline-bi:  1344×572  → ~511px tall at 1200w (half ≈ 255px)
-     mountain-bi:  1344×397  → ~354px tall at 1200w (half ≈ 177px)
+   Divider images are width: 100%, so their rendered height
+   scales with viewport width. We use vw-based margins
+   derived from each image's aspect ratio so the overlap
+   stays perfectly synced at EVERY resolution.
 
-   To center the solid band on the seam, we use negative
-   margins of approximately half the rendered height.
+   Formula: half-height = (imgH / imgW / 2) × 100 vw
 
-   Sections adjacent to dividers get extra padding so
-   content doesn't hide behind the overlapping art.
+     treeline-bi   1344×572  → half = 21.28vw
+     mountain-bi   1344×397  → half = 14.77vw
+     treeline-down 2069×377  → half =  9.11vw
    ------------------------------------------------------- */
 .divider-wrap {
   position: relative;
@@ -231,48 +232,47 @@ p {
   display: block;
 }
 
-/* Treeline-bi: ~511px tall → half ≈ 255px */
+/* Treeline-bi: 1344×572 → half height = 21.28vw */
 .divider-wrap--treeline {
-  margin-top: -255px;
-  margin-bottom: -255px;
+  margin-top: -21.28vw;
+  margin-bottom: -21.28vw;
 }
 
-/* Mountain-bi: ~354px tall → half ≈ 177px */
+/* Mountain-bi: 1344×397 → half height = 14.77vw */
 .divider-wrap--mountain {
-  margin-top: -177px;
-  margin-bottom: -177px;
+  margin-top: -14.77vw;
+  margin-bottom: -14.77vw;
 }
 
-/* One-directional treeline-down: ~219px tall.
+/* One-directional treeline-down: 2069×377.
    Sits at the bottom of a section and overlaps into
    the next. Only the bottom half needs to overlap. */
 .divider-wrap--treeline-down {
   margin-top: 0;
-  margin-bottom: -110px;
+  margin-bottom: -9.11vw;
 }
 
 /* Sections next to dividers need enough padding so their
    content stays clear of the overlapping divider art.
-   The padding only needs to exceed the overlap amount —
-   keep it tight so the page doesn't feel stretched. */
+   The padding matches the overlap amount plus breathing room. */
 .section--pad-after-treeline {
-  padding-top: calc(var(--space-3xl) + 220px);
+  padding-top: calc(var(--space-3xl) + 21.28vw);
 }
 
 .section--pad-before-treeline {
-  padding-bottom: calc(var(--space-3xl) + 220px);
+  padding-bottom: calc(var(--space-3xl) + 21.28vw);
 }
 
 .section--pad-after-mountain {
-  padding-top: calc(var(--space-3xl) + 140px);
+  padding-top: calc(var(--space-3xl) + 14.77vw);
 }
 
 .section--pad-before-mountain {
-  padding-bottom: calc(var(--space-3xl) + 140px);
+  padding-bottom: calc(var(--space-3xl) + 14.77vw);
 }
 
 .section--pad-after-treeline-down {
-  padding-top: calc(var(--space-3xl) + 80px);
+  padding-top: calc(var(--space-3xl) + 9.11vw);
 }
 
 /* -------------------------------------------------------
@@ -373,10 +373,8 @@ p {
 }
 
 /* --- Mobile ---
-   Images scale down on smaller screens, so the
-   rendered heights drop. Reduce overlap and padding
-   proportionally. At 768px, images are ~57% of
-   their 1200px size. */
+   Divider margins use vw units so they scale automatically.
+   Only the breathing-room portion of section padding changes. */
 @media (max-width: 768px) {
   body {
     background-attachment: scroll;
@@ -386,38 +384,26 @@ p {
     padding: var(--space-3xl) 0;
   }
 
-  .divider-wrap--treeline {
-    margin-top: -145px;
-    margin-bottom: -145px;
-  }
-
-  .divider-wrap--mountain {
-    margin-top: -100px;
-    margin-bottom: -100px;
-  }
-
-  .divider-wrap--treeline-down {
-    margin-bottom: -63px;
-  }
-
+  /* Reduce breathing room on mobile — the vw overlap
+     portion still scales correctly on its own */
   .section--pad-after-treeline {
-    padding-top: calc(var(--space-xl) + 125px);
+    padding-top: calc(var(--space-xl) + 21.28vw);
   }
 
   .section--pad-before-treeline {
-    padding-bottom: calc(var(--space-xl) + 125px);
+    padding-bottom: calc(var(--space-xl) + 21.28vw);
   }
 
   .section--pad-after-mountain {
-    padding-top: calc(var(--space-xl) + 80px);
+    padding-top: calc(var(--space-xl) + 14.77vw);
   }
 
   .section--pad-before-mountain {
-    padding-bottom: calc(var(--space-xl) + 80px);
+    padding-bottom: calc(var(--space-xl) + 14.77vw);
   }
 
   .section--pad-after-treeline-down {
-    padding-top: calc(var(--space-xl) + 45px);
+    padding-top: calc(var(--space-xl) + 9.11vw);
   }
 
   .trail-accent {

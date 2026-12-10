@@ -482,8 +482,8 @@ import Layout from '../layouts/Layout.astro';
   .cta-bottom {
     /* Extra bottom padding so the treeline-up (now in the footer)
        overlaps into this purple background, not into empty space.
-       treeline-up is ~219px at full width; we add that much. */
-    padding-bottom: 219px;
+       treeline-up aspect ratio: (377/2069)*100 = 18.22vw */
+    padding-bottom: 18.22vw;
   }
 
   .cta-bottom p {
@@ -512,10 +512,6 @@ import Layout from '../layouts/Layout.astro';
 
     .hero__sub {
       font-size: 1.05rem;
-    }
-
-    .cta-bottom {
-      padding-bottom: 125px;  /* 219 × 0.57 — matches footer treeline margin */
     }
   }
 
