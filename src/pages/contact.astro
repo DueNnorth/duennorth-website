@@ -1,0 +1,587 @@
+---
+// src/pages/contact.astro — Contact page v1.0
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Book a Free Consultation | Due Nnorth Digital"
+  description="Book a free 30-minute consultation with Due Nnorth Digital. We'll review your online presence and show you where your business stands in search and AI."
+>
+
+    <!-- ==============================
+         1. HERO — topo parallax shows through
+         ============================== -->
+    <section class="hero section section--transparent section--pad-before-treeline">
+      <div class="container text-center">
+        <p class="hero__label">Get in Touch</p>
+        <h1>Interested in Working Together?</h1>
+        <img
+          src="/trail-divider-bi.png"
+          alt=""
+          role="presentation"
+          class="trail-accent"
+        />
+        <p class="hero__sub">
+          We're currently in limited availability. Fill out the form below
+          and we'll be in touch when we have openings.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Hero / Form
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         2. FORM + CONTACT INFO — cream background
+         ============================== -->
+    <section class="section section--cream section--pad-after-treeline section--pad-before-mountain">
+      <div class="container">
+        <div class="contact-layout">
+
+          <!-- Contact Form -->
+          <div class="contact-form-wrap">
+            <h2>Book a Free Consultation</h2>
+            <p class="form-intro">
+              Tell us a bit about your business and what you're hoping to
+              improve. We'll review your info and reach out within one
+              business day to schedule a free 30-minute consultation.
+            </p>
+
+            <form class="contact-form" id="contact-form" action="#" method="POST">
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="name">Name <span class="required">*</span></label>
+                  <input type="text" id="name" name="name" required autocomplete="name" />
+                </div>
+                <div class="form-field">
+                  <label for="business">Business Name <span class="required">*</span></label>
+                  <input type="text" id="business" name="business" required autocomplete="organization" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="email">Email <span class="required">*</span></label>
+                  <input type="email" id="email" name="email" required autocomplete="email" />
+                </div>
+                <div class="form-field">
+                  <label for="phone">Phone <span class="form-optional">(optional)</span></label>
+                  <input type="tel" id="phone" name="phone" autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="website">Business Website URL <span class="form-optional">(optional)</span></label>
+                <input type="url" id="website" name="website" placeholder="https://" autocomplete="url" />
+              </div>
+
+              <div class="form-field">
+                <label for="referral">How did you hear about us? <span class="form-optional">(optional)</span></label>
+                <select id="referral" name="referral">
+                  <option value="" disabled selected>Select one</option>
+                  <option value="google">Google search</option>
+                  <option value="ai">AI assistant (ChatGPT, Gemini, etc.)</option>
+                  <option value="referral">Referral</option>
+                  <option value="social">Social media</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="message">What are you hoping to improve? <span class="form-optional">(optional)</span></label>
+                <textarea id="message" name="message" rows="4" placeholder="Tell us about your goals, challenges, or questions."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--full">Join the Waitlist</button>
+
+              <p class="form-disclaimer">
+                Due Nnorth Digital is currently under construction and not yet
+                accepting new clients. By submitting this form, you'll be added
+                to our waitlist — we'll reach out as soon as we're ready to
+                take on new projects.
+              </p>
+            </form>
+          </div>
+
+          <!-- Contact Sidebar -->
+          <aside class="contact-sidebar">
+            <div class="sidebar-card">
+              <h3>Contact Info</h3>
+              <ul class="contact-list">
+                <li class="contact-list__item">
+                  <span class="contact-list__label">Email</span>
+                  <a href="mailto:daniel@duennorth.com">daniel@duennorth.com</a>
+                </li>
+                <li class="contact-list__item">
+                  <span class="contact-list__label">Hours</span>
+                  <span>By appointment</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>Service Area</h3>
+              <p>
+                Treasure Valley, Idaho — including Nampa, Caldwell, Meridian,
+                Boise, Eagle, Star, and Kuna.
+              </p>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>What to Expect</h3>
+              <p>
+                After you submit the form, we'll review your info and reach
+                out within one business day. The consultation is 30 minutes,
+                completely free, and focused on your business — not a sales pitch.
+              </p>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+         MOUNTAIN DIVIDER BI — straddles Form / FAQ
+         ============================== -->
+    <div class="divider-wrap divider-wrap--mountain" aria-hidden="true">
+      <img src="/mountain-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         3. FAQ — topo parallax
+         ============================== -->
+    <section class="section section--transparent section--pad-after-mountain section--pad-before-treeline">
+      <div class="container">
+        <div class="faq-section">
+          <p class="section__label">Common Questions</p>
+          <h2>Before We Talk</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary class="faq-item__question">What does the free consultation include?</summary>
+              <p class="faq-item__answer">
+                A 30-minute conversation about your business, your online
+                presence, and where things stand. We'll look at how you
+                show up in search results and AI answers, and talk about
+                what could be improved. No obligation afterward.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-item__question">Do I need to have a website already?</summary>
+              <p class="faq-item__answer">
+                No. Some of the businesses we work with don't have a website
+                yet — that's one of the things we can help build. The
+                consultation is about your full online presence, not just
+                your website.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-item__question">How much do your services cost?</summary>
+              <p class="faq-item__answer">
+                Every business is different, so we scope each project
+                individually. The consultation is free, and we'll give you
+                a clear quote before any work starts. No surprises.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-item__question">Am I locked into a contract?</summary>
+              <p class="faq-item__answer">
+                No. All ongoing services are month-to-month. You stay because
+                the results make sense, not because you signed something.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-item__question">What is AI visibility?</summary>
+              <p class="faq-item__answer">
+                When people ask AI assistants like ChatGPT, Gemini, or Siri
+                for local business recommendations, the AI pulls from
+                structured data, reviews, and online content. AI visibility
+                means making sure your business is set up so those platforms
+                know about you and recommend you accurately.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles FAQ / CTA
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         4. BOTTOM CTA — solid purple
+         ============================== -->
+    <section class="section section--purple section--pad-after-treeline cta-bottom">
+      <div class="container text-center">
+        <h2>Not Ready for a Call Yet?</h2>
+        <p>
+          Try the free Digital Presence Scanner and see how your business
+          shows up in AI answers — no email or phone call required.
+        </p>
+        <a href="/scanner" class="btn btn--white">Try the Scanner</a>
+      </div>
+    </section>
+
+</Layout>
+
+<!-- FAQPage Schema -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does the free consultation include?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A 30-minute conversation about your business, your online presence, and where things stand. We'll look at how you show up in search results and AI answers, and talk about what could be improved. No obligation afterward."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to have a website already?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Some of the businesses we work with don't have a website yet — that's one of the things we can help build. The consultation is about your full online presence, not just your website."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much do your services cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every business is different, so we scope each project individually. The consultation is free, and we'll give you a clear quote before any work starts. No surprises."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Am I locked into a contract?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All ongoing services are month-to-month. You stay because the results make sense, not because you signed something."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is AI visibility?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When people ask AI assistants like ChatGPT, Gemini, or Siri for local business recommendations, the AI pulls from structured data, reviews, and online content. AI visibility means making sure your business is set up so those platforms know about you and recommend you accurately."
+      }
+    }
+  ]
+})} />
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    padding-top: calc(var(--space-5xl) + var(--header-height));
+    overflow: hidden;
+  }
+
+  .hero__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero h1 {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__sub {
+    font-size: 1.15rem;
+    color: var(--color-gray-500);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* --- Section Label --- */
+  .section__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-sm);
+  }
+
+  .section__label--light {
+    color: var(--color-amber-light);
+  }
+
+  /* --- Contact Layout (form + sidebar) --- */
+  .contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  /* --- Form Wrapper --- */
+  .contact-form-wrap h2 {
+    margin-bottom: var(--space-sm);
+  }
+
+  .form-intro {
+    color: var(--color-gray-500);
+    margin-bottom: var(--space-2xl);
+  }
+
+  /* --- Form Styles --- */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .form-field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-gray-700);
+  }
+
+  .required {
+    color: var(--color-amber-dark);
+  }
+
+  .form-optional {
+    font-weight: 400;
+    color: var(--color-gray-500);
+    font-size: 0.85rem;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-gray-900);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    width: 100%;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px var(--color-green-muted);
+  }
+
+  .form-field textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .form-field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a766d' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
+  .btn--full {
+    width: 100%;
+    padding: 0.9rem 1.75rem;
+    font-size: 1.05rem;
+    margin-top: var(--space-sm);
+  }
+
+  .form-disclaimer {
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+    text-align: center;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  /* --- Sidebar --- */
+  .contact-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  .sidebar-card {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-sm);
+    border-top: 3px solid var(--color-green);
+  }
+
+  .sidebar-card h3 {
+    color: var(--color-green);
+    margin-bottom: var(--space-md);
+  }
+
+  .sidebar-card p {
+    color: var(--color-gray-700);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+  }
+
+  /* Contact list */
+  .contact-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .contact-list__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .contact-list__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-500);
+  }
+
+  .contact-list__item a {
+    color: var(--color-green);
+    font-weight: 500;
+  }
+
+  .contact-list__item a:hover {
+    color: var(--color-amber-dark);
+  }
+
+  /* --- FAQ Section --- */
+  .faq-section {
+    max-width: 760px;
+  }
+
+  .faq-section h2 {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .faq-item {
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .faq-item[open] {
+    box-shadow: var(--shadow-md);
+  }
+
+  .faq-item__question {
+    padding: var(--space-lg) var(--space-xl);
+    font-weight: 600;
+    color: var(--color-gray-700);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    transition: color 0.2s ease;
+  }
+
+  .faq-item__question:hover {
+    color: var(--color-green);
+  }
+
+  /* Custom arrow indicator */
+  .faq-item__question::after {
+    content: '+';
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--color-amber);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .faq-item[open] .faq-item__question::after {
+    content: '−';
+  }
+
+  /* Remove default marker in all browsers */
+  .faq-item__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__answer {
+    padding: 0 var(--space-xl) var(--space-xl);
+    color: var(--color-gray-700);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+
+  /* --- Bottom CTA --- */
+  .cta-bottom {
+    padding-bottom: 18.22vw;
+  }
+
+  .cta-bottom p {
+    max-width: 520px;
+    margin: 0 auto var(--space-xl);
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: calc(var(--space-3xl) + var(--header-height));
+    }
+
+    .hero__sub {
+      font-size: 1.05rem;
+    }
+
+    .contact-layout {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+    }
+
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
