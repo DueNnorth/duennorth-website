@@ -1,0 +1,269 @@
+---
+// src/layouts/BlogPost.astro — Layout for individual blog posts
+import Layout from '../../layouts/Layout.astro';
+
+const { frontmatter } = Astro.props;
+const formattedDate = new Date(frontmatter.date).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+// Build Article schema
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": frontmatter.title,
+  "description": frontmatter.excerpt,
+  "datePublished": frontmatter.date,
+  "dateModified": frontmatter.updated || frontmatter.date,
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Daniel Nnorth",
+      "url": "https://duennorth.com/about"
+    },
+    {
+      "@type": "Organization",
+      "name": "Claude (Anthropic)",
+      "url": "https://www.anthropic.com",
+      "description": "AI assistant used in content creation"
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Due Nnorth Digital",
+    "url": "https://duennorth.com"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": `https://duennorth.com${Astro.url.pathname}`
+  }
+};
+---
+
+<Layout
+  title={`${frontmatter.title} | Due Nnorth Digital`}
+  description={frontmatter.excerpt}
+>
+
+    <!-- Article Schema -->
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+
+    <!-- ==============================
+         1. HERO — topo parallax shows through
+         ============================== -->
+    <section class="hero section section--transparent section--pad-before-treeline">
+      <div class="container text-center">
+        {frontmatter.category && (
+          <p class="hero__label">{frontmatter.category}</p>
+        )}
+        <h1>{frontmatter.title}</h1>
+        {frontmatter.authors && (
+          <p class="hero__authors">By {frontmatter.authors}</p>
+        )}
+        <div class="hero__meta">
+          <time datetime={frontmatter.date}>{formattedDate}</time>
+          {frontmatter.readTime && (
+            <span class="hero__read-time">{frontmatter.readTime}</span>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Hero / Content
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         2. ARTICLE CONTENT — cream background
+         ============================== -->
+    <section class="section section--cream section--pad-after-treeline section--pad-before-treeline">
+      <div class="container">
+        <article class="post-content">
+          <slot />
+        </article>
+
+        <div class="post-footer">
+          <a href="/blog" class="back-link">&larr; Back to all articles</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Content / CTA
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         3. BOTTOM CTA — solid purple
+         ============================== -->
+    <section class="section section--purple section--pad-after-treeline cta-bottom">
+      <div class="container text-center">
+        <h2>Want Us to Check This for Your Business?</h2>
+        <p>
+          Book a free consultation and we'll review your online presence
+          together — no commitment required.
+        </p>
+        <a href="/contact" class="btn btn--white">Book Your Free Consultation</a>
+      </div>
+    </section>
+
+</Layout>
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    padding-top: calc(var(--space-5xl) + var(--header-height));
+    overflow: hidden;
+  }
+
+  .hero__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero h1 {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--space-sm);
+    font-size: 2.2rem;
+  }
+
+  .hero__authors {
+    font-size: 0.95rem;
+    color: var(--color-gray-600);
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    font-size: 0.95rem;
+    color: var(--color-gray-500);
+  }
+
+  .hero__read-time::before {
+    content: '·';
+    margin-right: var(--space-md);
+  }
+
+  /* --- Article Content --- */
+  .post-content {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .post-content :global(h2) {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+  }
+
+  .post-content :global(h3) {
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-sm);
+  }
+
+  .post-content :global(p) {
+    color: var(--color-gray-700);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: var(--space-lg);
+  }
+
+  .post-content :global(ul),
+  .post-content :global(ol) {
+    padding-left: var(--space-xl);
+    margin-bottom: var(--space-lg);
+  }
+
+  .post-content :global(li) {
+    color: var(--color-gray-700);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: var(--space-xs);
+  }
+
+  .post-content :global(a) {
+    color: var(--color-green);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .post-content :global(a:hover) {
+    color: var(--color-green-dark);
+  }
+
+  .post-content :global(blockquote) {
+    border-left: 3px solid var(--color-green);
+    padding-left: var(--space-lg);
+    margin: var(--space-xl) 0;
+    font-style: italic;
+    color: var(--color-gray-600);
+  }
+
+  .post-content :global(code) {
+    background: var(--color-gray-100);
+    padding: 0.15em 0.4em;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+
+  /* --- Post Footer --- */
+  .post-footer {
+    max-width: 720px;
+    margin: var(--space-2xl) auto 0;
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-gray-300);
+  }
+
+  .back-link {
+    color: var(--color-green);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .back-link:hover {
+    color: var(--color-green-dark);
+    text-decoration: underline;
+  }
+
+  /* --- Bottom CTA --- */
+  .cta-bottom {
+    padding-bottom: 18.22vw;
+  }
+
+  .cta-bottom p {
+    max-width: 520px;
+    margin: 0 auto var(--space-xl);
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: calc(var(--space-3xl) + var(--header-height));
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+    }
+
+    .post-content :global(p),
+    .post-content :global(li) {
+      font-size: 1rem;
+    }
+  }
+</style>

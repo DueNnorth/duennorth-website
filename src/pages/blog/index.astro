@@ -1,0 +1,272 @@
+---
+// src/pages/blog/index.astro — Blog listing page v1.0
+import Layout from '../../layouts/Layout.astro';
+
+// Collect all blog posts from the posts directory
+const postModules = import.meta.glob('./posts/*.md', { eager: true });
+const posts = Object.values(postModules) as any[];
+
+// Sort by date, newest first; filter out drafts
+const sortedPosts = posts
+  .filter((post) => !post.frontmatter.draft)
+  .sort((a, b) =>
+    new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime()
+  );
+---
+
+<Layout
+  title="Blog — Local SEO & AI Visibility Tips | Due Nnorth Digital"
+  description="Practical advice on local SEO, AI visibility, and online presence for small businesses in the Treasure Valley. No jargon, just what works."
+>
+
+    <!-- ==============================
+         1. HERO — topo parallax shows through
+         ============================== -->
+    <section class="hero section section--transparent section--pad-before-treeline">
+      <div class="container text-center">
+        <p class="hero__label">Blog</p>
+        <h1>Local SEO & AI Visibility<br />for Small Businesses</h1>
+        <p class="hero__sub">
+          Practical advice for Treasure Valley business owners who want
+          to show up online — in search results and in AI answers.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Hero / Posts
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         2. BLOG POSTS — cream background
+         ============================== -->
+    <section class="section section--cream section--pad-after-treeline section--pad-before-treeline">
+      <div class="container">
+
+        {sortedPosts.length > 0 ? (
+          <div class="posts-grid">
+            {sortedPosts.map((post) => (
+              <article class="post-card">
+                <a href={post.url} class="post-card__link">
+                  <div class="post-card__content">
+                    {post.frontmatter.category && (
+                      <span class="post-card__category">{post.frontmatter.category}</span>
+                    )}
+                    <h2 class="post-card__title">{post.frontmatter.title}</h2>
+                    <p class="post-card__excerpt">{post.frontmatter.excerpt}</p>
+                    <div class="post-card__meta">
+                      <time datetime={post.frontmatter.date}>
+                        {new Date(post.frontmatter.date).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </time>
+                      {post.frontmatter.readTime && (
+                        <span class="post-card__read-time">{post.frontmatter.readTime}</span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="posts-empty">
+            <h2>Articles Are on the Way</h2>
+            <p>
+              We're putting together practical guides on local SEO, AI
+              visibility, and online presence management — written
+              specifically for small businesses in the Treasure Valley.
+            </p>
+            <p>
+              In the meantime, have a question about your business's
+              online presence? We're happy to help.
+            </p>
+            <a href="/contact" class="btn btn--primary">Get in Touch</a>
+          </div>
+        )}
+
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Posts / CTA
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         3. BOTTOM CTA — solid purple
+         ============================== -->
+    <section class="section section--purple section--pad-after-treeline cta-bottom">
+      <div class="container text-center">
+        <h2>Not Sure Where to Start?</h2>
+        <p>
+          Book a free consultation and we'll walk through your business's
+          online presence together.
+        </p>
+        <a href="/contact" class="btn btn--white">Book Your Free Consultation</a>
+      </div>
+    </section>
+
+</Layout>
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    padding-top: calc(var(--space-5xl) + var(--header-height));
+    overflow: hidden;
+  }
+
+  .hero__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero h1 {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__sub {
+    font-size: 1.15rem;
+    color: var(--color-gray-500);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* --- Posts Grid --- */
+  .posts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* --- Post Card --- */
+  .post-card {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .post-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  .post-card__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-card__content {
+    padding: var(--space-2xl);
+  }
+
+  .post-card__category {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-sm);
+  }
+
+  .post-card__title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin-bottom: var(--space-sm);
+    color: var(--color-gray-900);
+  }
+
+  .post-card__excerpt {
+    color: var(--color-gray-600);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: var(--space-md);
+  }
+
+  .post-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+  }
+
+  .post-card__read-time::before {
+    content: '·';
+    margin-right: var(--space-md);
+  }
+
+  /* --- Empty State --- */
+  .posts-empty {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .posts-empty h2 {
+    margin-bottom: var(--space-lg);
+  }
+
+  .posts-empty p {
+    color: var(--color-gray-700);
+    font-size: 1.05rem;
+    margin-bottom: var(--space-lg);
+  }
+
+  .posts-empty .btn {
+    margin-top: var(--space-sm);
+  }
+
+  /* --- Bottom CTA --- */
+  .cta-bottom {
+    padding-bottom: 18.22vw;
+  }
+
+  .cta-bottom p {
+    max-width: 520px;
+    margin: 0 auto var(--space-xl);
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: calc(var(--space-3xl) + var(--header-height));
+    }
+
+    .hero__sub {
+      font-size: 1.05rem;
+    }
+
+    .post-card__content {
+      padding: var(--space-xl);
+    }
+
+    .post-card__title {
+      font-size: 1.2rem;
+    }
+
+    .posts-empty p {
+      font-size: 1rem;
+    }
+  }
+</style>
