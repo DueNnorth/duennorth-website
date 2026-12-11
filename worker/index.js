@@ -40,7 +40,7 @@ async function handleScanner(request, env) {
     return jsonResponse({ error: "Invalid JSON body." }, 400);
   }
 
-  const { businessName, businessType, city, phone, website, prompts } = body;
+  const { businessName, businessType, address, city, phone, website, prompts } = body;
 
   // Validate required fields
   if (!businessName || !businessType || !city || !phone) {
@@ -68,7 +68,7 @@ async function handleScanner(request, env) {
   }
 
   // Fire all API calls in parallel, stream results as they arrive
-  const scanContext = { businessName, businessType, city, phone, website };
+  const scanContext = { businessName, businessType, address, city, phone, website };
 
   const allCalls = [];
 
@@ -93,9 +93,98 @@ async function handleScanner(request, env) {
     );
   }
 
-  // Wait for all, then close stream
-  Promise.allSettled(allCalls)
-    .then(() => sendEvent("done", { total: allCalls.length }))
+  // NAP consistency checks — run in parallel with AI checks
+  const napChecks = [];
+  const napCounters = { matches: 0, mismatches: 0, notFound: 0, errors: 0, total: 0 };
+
+  // Parse city/state for NAP lookups
+  const cityParts = city.split(",").map((s) => s.trim());
+  const cityName = cityParts[0] || "";
+  const stateName = cityParts[1] || "";
+
+  const napContext = { businessName, address, city: cityName, state: stateName, phone };
+
+  // Nominatim — always available (free, no key)
+  napChecks.push(
+    checkNominatim(napContext)
+      .then((result) => {
+        napCounters.total++;
+        if (result.status === "match") napCounters.matches++;
+        else if (result.status === "mismatch") napCounters.mismatches++;
+        else napCounters.notFound++;
+        return sendEvent("nap-result", result);
+      })
+      .catch((err) => {
+        napCounters.total++;
+        napCounters.errors++;
+        return sendEvent("nap-error", { source: "nominatim", sourceName: "OpenStreetMap", reason: err.message || "Lookup failed" });
+      })
+  );
+
+  // TomTom — requires TOMTOM_API_KEY
+  napChecks.push(
+    checkTomTom(napContext, env)
+      .then((result) => {
+        napCounters.total++;
+        if (result.status === "match") napCounters.matches++;
+        else if (result.status === "mismatch") napCounters.mismatches++;
+        else if (result.status === "not_found") napCounters.notFound++;
+        else napCounters.errors++;
+        return sendEvent(result.status === "could_not_check" ? "nap-error" : "nap-result", result);
+      })
+      .catch((err) => {
+        napCounters.total++;
+        napCounters.errors++;
+        return sendEvent("nap-error", { source: "tomtom", sourceName: "TomTom", reason: err.message || "Lookup failed" });
+      })
+  );
+
+  // Foursquare — requires FOURSQUARE_API_KEY
+  napChecks.push(
+    checkFoursquare(napContext, env)
+      .then((result) => {
+        napCounters.total++;
+        if (result.status === "match") napCounters.matches++;
+        else if (result.status === "mismatch") napCounters.mismatches++;
+        else if (result.status === "not_found") napCounters.notFound++;
+        else napCounters.errors++;
+        return sendEvent(result.status === "could_not_check" ? "nap-error" : "nap-result", result);
+      })
+      .catch((err) => {
+        napCounters.total++;
+        napCounters.errors++;
+        return sendEvent("nap-error", { source: "foursquare", sourceName: "Foursquare", reason: err.message || "Lookup failed" });
+      })
+  );
+
+  // HERE — requires HERE_API_KEY
+  napChecks.push(
+    checkHere(napContext, env)
+      .then((result) => {
+        napCounters.total++;
+        if (result.status === "match") napCounters.matches++;
+        else if (result.status === "mismatch") napCounters.mismatches++;
+        else if (result.status === "not_found") napCounters.notFound++;
+        else napCounters.errors++;
+        return sendEvent(result.status === "could_not_check" ? "nap-error" : "nap-result", result);
+      })
+      .catch((err) => {
+        napCounters.total++;
+        napCounters.errors++;
+        return sendEvent("nap-error", { source: "here", sourceName: "HERE Maps", reason: err.message || "Lookup failed" });
+      })
+  );
+
+  // Wait for all AI + NAP, then close stream
+  Promise.allSettled([...allCalls, ...napChecks])
+    .then(() => sendEvent("done", {
+      total: allCalls.length,
+      napTotal: napCounters.total,
+      napMatches: napCounters.matches,
+      napMismatches: napCounters.mismatches,
+      napNotFound: napCounters.notFound,
+      napErrors: napCounters.errors,
+    }))
     .then(() => writer.close())
     .catch(() => writer.close());
 
@@ -292,6 +381,319 @@ async function queryGemini(prompt, env) {
 
   const data = await res.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+
+// =============================================
+// NAP CONSISTENCY CHECKS
+// =============================================
+
+// Normalize phone to digits only for comparison
+function normalizePhone(phone) {
+  if (!phone) return "";
+  return phone.replace(/\D/g, "").replace(/^1(\d{10})$/, "$1"); // strip leading country code 1
+}
+
+// Normalize address for fuzzy comparison
+function normalizeAddress(addr) {
+  if (!addr) return "";
+  return addr
+    .toLowerCase()
+    .replace(/\bstreet\b/g, "st")
+    .replace(/\bavenue\b/g, "ave")
+    .replace(/\bboulevard\b/g, "blvd")
+    .replace(/\bdrive\b/g, "dr")
+    .replace(/\broad\b/g, "rd")
+    .replace(/\blane\b/g, "ln")
+    .replace(/\bcourt\b/g, "ct")
+    .replace(/\bplace\b/g, "pl")
+    .replace(/\bsuite\b/g, "ste")
+    .replace(/\bnorth\b/g, "n")
+    .replace(/\bsouth\b/g, "s")
+    .replace(/\beast\b/g, "e")
+    .replace(/\bwest\b/g, "w")
+    .replace(/[.,#]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Fuzzy name comparison for NAP
+function napNameMatch(found, expected) {
+  const normalize = (n) =>
+    n
+      .toLowerCase()
+      .replace(/\b(llc|inc|corp|co|ltd|company|services|service)\b\.?/gi, "")
+      .replace(/[''`]/g, "")
+      .replace(/[^\w\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const a = normalize(found);
+  const b = normalize(expected);
+  if (!a || !b) return false;
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+// Compare found listing vs expected, return { status, mismatches }
+function compareNap(found, expected) {
+  const mismatches = [];
+
+  if (found.name && !napNameMatch(found.name, expected.name)) {
+    mismatches.push("name");
+  }
+
+  if (found.phone && expected.phone) {
+    if (normalizePhone(found.phone) !== normalizePhone(expected.phone)) {
+      mismatches.push("phone");
+    }
+  }
+
+  if (found.address && expected.address) {
+    if (normalizeAddress(found.address) !== normalizeAddress(expected.address)) {
+      mismatches.push("address");
+    }
+  }
+
+  return {
+    status: mismatches.length > 0 ? "mismatch" : "match",
+    mismatches,
+  };
+}
+
+// ---- Nominatim (OpenStreetMap) — free, no key needed ----
+async function checkNominatim(ctx) {
+  // Search by business name in city/state
+  const params = new URLSearchParams({
+    q: `${ctx.businessName}, ${ctx.city}, ${ctx.state}`,
+    format: "jsonv2",
+    addressdetails: "1",
+    limit: "5",
+  });
+
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+    headers: { "User-Agent": "DND-DigitalPresenceScanner/1.0 (daniel@duennorth.com)" },
+  });
+
+  if (!res.ok) throw new Error(`Nominatim ${res.status}`);
+  const results = await res.json();
+
+  if (!results || results.length === 0) {
+    return { source: "nominatim", sourceName: "OpenStreetMap", status: "not_found" };
+  }
+
+  // Find best match — look for name similarity
+  let best = null;
+  for (const r of results) {
+    const rName = r.name || r.display_name?.split(",")[0] || "";
+    if (napNameMatch(rName, ctx.businessName)) {
+      best = r;
+      break;
+    }
+  }
+
+  if (!best) {
+    return { source: "nominatim", sourceName: "OpenStreetMap", status: "not_found" };
+  }
+
+  const addr = best.address || {};
+  const foundAddress = [addr.house_number, addr.road].filter(Boolean).join(" ");
+  const foundPhone = ""; // Nominatim doesn't return phone numbers
+
+  const found = {
+    name: best.name || "",
+    address: foundAddress,
+    phone: foundPhone,
+  };
+
+  const expected = {
+    name: ctx.businessName,
+    address: ctx.address || "",
+    phone: ctx.phone,
+  };
+
+  // Since Nominatim doesn't have phone, only compare name + address
+  const result = compareNap(found, expected);
+
+  return {
+    source: "nominatim",
+    sourceName: "OpenStreetMap",
+    status: result.status,
+    found,
+    expected,
+    mismatches: result.mismatches,
+  };
+}
+
+// ---- TomTom — requires TOMTOM_API_KEY ----
+async function checkTomTom(ctx, env) {
+  if (!env.TOMTOM_API_KEY) {
+    return { source: "tomtom", sourceName: "TomTom", status: "could_not_check", reason: "API key not configured" };
+  }
+
+  const query = encodeURIComponent(`${ctx.businessName} ${ctx.city} ${ctx.state}`);
+  const res = await fetch(
+    `https://api.tomtom.com/search/2/search/${query}.json?key=${env.TOMTOM_API_KEY}&limit=5&countrySet=US&typeahead=false`,
+  );
+
+  if (!res.ok) throw new Error(`TomTom ${res.status}`);
+  const data = await res.json();
+  const results = data.results || [];
+
+  // Find POI results (businesses) with matching name
+  let best = null;
+  for (const r of results) {
+    if (r.type !== "POI") continue;
+    const rName = r.poi?.name || "";
+    if (napNameMatch(rName, ctx.businessName)) {
+      best = r;
+      break;
+    }
+  }
+
+  if (!best) {
+    return { source: "tomtom", sourceName: "TomTom", status: "not_found" };
+  }
+
+  const foundAddress = best.address?.freeformAddress || "";
+  const foundPhone = best.poi?.phone || "";
+
+  const found = {
+    name: best.poi?.name || "",
+    address: foundAddress,
+    phone: foundPhone,
+  };
+
+  const expected = {
+    name: ctx.businessName,
+    address: ctx.address ? `${ctx.address}, ${ctx.city}, ${ctx.state}` : "",
+    phone: ctx.phone,
+  };
+
+  const result = compareNap(found, expected);
+
+  return {
+    source: "tomtom",
+    sourceName: "TomTom",
+    status: result.status,
+    found,
+    expected,
+    mismatches: result.mismatches,
+  };
+}
+
+// ---- Foursquare — requires FOURSQUARE_API_KEY ----
+async function checkFoursquare(ctx, env) {
+  if (!env.FOURSQUARE_API_KEY) {
+    return { source: "foursquare", sourceName: "Foursquare", status: "could_not_check", reason: "API key not configured" };
+  }
+
+  const params = new URLSearchParams({
+    query: ctx.businessName,
+    near: `${ctx.city}, ${ctx.state}`,
+    limit: "5",
+  });
+
+  const res = await fetch(`https://api.foursquare.com/v3/places/search?${params}`, {
+    headers: {
+      Authorization: env.FOURSQUARE_API_KEY,
+      Accept: "application/json",
+    },
+  });
+
+  if (!res.ok) throw new Error(`Foursquare ${res.status}`);
+  const data = await res.json();
+  const results = data.results || [];
+
+  let best = null;
+  for (const r of results) {
+    if (napNameMatch(r.name || "", ctx.businessName)) {
+      best = r;
+      break;
+    }
+  }
+
+  if (!best) {
+    return { source: "foursquare", sourceName: "Foursquare", status: "not_found" };
+  }
+
+  const loc = best.location || {};
+  const foundAddress = loc.formatted_address || [loc.address, loc.locality, loc.region].filter(Boolean).join(", ");
+  const foundPhone = best.tel || "";
+
+  const found = {
+    name: best.name || "",
+    address: foundAddress,
+    phone: foundPhone,
+  };
+
+  const expected = {
+    name: ctx.businessName,
+    address: ctx.address ? `${ctx.address}, ${ctx.city}, ${ctx.state}` : "",
+    phone: ctx.phone,
+  };
+
+  const result = compareNap(found, expected);
+
+  return {
+    source: "foursquare",
+    sourceName: "Foursquare",
+    status: result.status,
+    found,
+    expected,
+    mismatches: result.mismatches,
+  };
+}
+
+// ---- HERE Maps — requires HERE_API_KEY ----
+async function checkHere(ctx, env) {
+  if (!env.HERE_API_KEY) {
+    return { source: "here", sourceName: "HERE Maps", status: "could_not_check", reason: "API key not configured" };
+  }
+
+  const q = encodeURIComponent(`${ctx.businessName}, ${ctx.city}, ${ctx.state}`);
+  const res = await fetch(
+    `https://discover.search.hereapi.com/v1/discover?q=${q}&in=countryCode:USA&limit=5&apiKey=${env.HERE_API_KEY}`,
+  );
+
+  if (!res.ok) throw new Error(`HERE ${res.status}`);
+  const data = await res.json();
+  const items = data.items || [];
+
+  let best = null;
+  for (const item of items) {
+    if (napNameMatch(item.title || "", ctx.businessName)) {
+      best = item;
+      break;
+    }
+  }
+
+  if (!best) {
+    return { source: "here", sourceName: "HERE Maps", status: "not_found" };
+  }
+
+  const foundAddress = best.address?.label || "";
+  const foundPhone = best.contacts?.[0]?.phone?.[0]?.value || "";
+
+  const found = {
+    name: best.title || "",
+    address: foundAddress,
+    phone: foundPhone,
+  };
+
+  const expected = {
+    name: ctx.businessName,
+    address: ctx.address ? `${ctx.address}, ${ctx.city}, ${ctx.state}` : "",
+    phone: ctx.phone,
+  };
+
+  const result = compareNap(found, expected);
+
+  return {
+    source: "here",
+    sourceName: "HERE Maps",
+    status: result.status,
+    found,
+    expected,
+    mismatches: result.mismatches,
+  };
 }
 
 // =============================================
