@@ -209,7 +209,7 @@ import Layout from '../layouts/Layout.astro';
 
 </Layout>
 
-<!-- FAQPage Schema for scanner -->
+<!-- WebApplication Schema -->
 <script type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebApplication",
@@ -231,7 +231,9 @@ import Layout from '../layouts/Layout.astro';
 })} />
 
 <style>
-  /* --- Hero --- */
+  /* ==============================
+     HERO
+     ============================== */
   .hero {
     padding-top: calc(var(--space-5xl) + var(--header-height));
     overflow: hidden;
@@ -260,7 +262,9 @@ import Layout from '../layouts/Layout.astro';
     margin: 0 auto;
   }
 
-  /* --- Form Styles (matches contact page) --- */
+  /* ==============================
+     FORM
+     ============================== */
   .form-intro {
     color: var(--color-gray-500);
     margin-bottom: var(--space-2xl);
@@ -291,9 +295,7 @@ import Layout from '../layouts/Layout.astro';
     color: var(--color-gray-700);
   }
 
-  .required {
-    color: var(--color-amber-dark);
-  }
+  .required { color: var(--color-amber-dark); }
 
   .form-optional {
     font-weight: 400;
@@ -337,7 +339,6 @@ import Layout from '../layouts/Layout.astro';
     margin-top: var(--space-sm);
   }
 
-  /* --- Prompts Section --- */
   .prompts-section {
     border-top: 1px solid var(--color-gray-200);
     padding-top: var(--space-xl);
@@ -347,9 +348,7 @@ import Layout from '../layouts/Layout.astro';
     gap: var(--space-lg);
   }
 
-  .prompts-section h3 {
-    margin-bottom: 0;
-  }
+  .prompts-section h3 { margin-bottom: 0; }
 
   .prompts-hint {
     color: var(--color-gray-500);
@@ -358,7 +357,9 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: 0;
   }
 
-  /* --- Results --- */
+  /* ==============================
+     RESULTS HEADER & LEGEND
+     ============================== */
   .results-header {
     display: flex;
     align-items: flex-start;
@@ -367,9 +368,7 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: var(--space-sm);
   }
 
-  .results-header h2 {
-    margin-bottom: var(--space-xs);
-  }
+  .results-header h2 { margin-bottom: var(--space-xs); }
 
   .results-business-name {
     color: var(--color-gray-500);
@@ -377,7 +376,6 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: 0;
   }
 
-  /* --- Legend --- */
   .results-legend {
     display: flex;
     flex-wrap: wrap;
@@ -405,18 +403,20 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .legend-dot--mentioned { background-color: #2d7a3a; }
-  .legend-dot--category { background-color: var(--color-amber); }
+  .legend-dot--category  { background-color: var(--color-amber); }
   .legend-dot--not-found { background-color: #c0695a; }
-  .legend-dot--error { background-color: var(--color-gray-300); }
+  .legend-dot--error     { background-color: var(--color-gray-300); }
 
-  /* --- Results Grid --- */
+  /* ==============================
+     RESULTS GRID
+     ============================== */
   .results-grid {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xl);
   }
 
-  /* Prompt group */
+  /* Prompt group — white card container */
   .prompt-group {
     background: var(--color-white);
     border-radius: var(--radius-lg);
@@ -444,112 +444,93 @@ import Layout from '../layouts/Layout.astro';
     font-size: 0.95rem;
   }
 
+  /* Cards stack vertically inside each prompt group */
   .prompt-group__cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--color-gray-100);
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Individual result card */
+  /* ==============================
+     INDIVIDUAL RESULT CARD
+     ============================== */
   .result-card {
     background: var(--color-white);
     padding: var(--space-lg) var(--space-xl);
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-md);
+    border-top: 1px solid var(--color-gray-100);
   }
 
+  .result-card:first-child {
+    border-top: none;
+  }
+
+  /* Card header: logo badge + status pill side-by-side */
+  .result-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  /* Platform badge — pill shape with logo image inside */
   .result-card__platform {
     display: inline-flex;
     align-items: center;
-    padding: 8px 14px;
+    padding: 6px 16px;
     border-radius: 999px;
-    width: fit-content;
     border: 1px solid var(--color-gray-200);
     background: var(--color-white);
+    flex-shrink: 0;
   }
 
   .result-card__platform-logo {
-    height: 22px;
+    height: 20px;
     width: auto;
     flex-shrink: 0;
     display: block;
   }
 
+  /* Status pill */
   .result-card__status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 4px;
     font-weight: 600;
-    font-size: 0.95rem;
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-sm);
-    width: fit-content;
-  }
-
-  .result-card__status--mentioned {
-    color: #1a5c27;
-    background: #e8f5ea;
-  }
-
-  .result-card__status--category {
-    color: #8a6d1b;
-    background: #fef3cd;
-  }
-
-  .result-card__status--not_mentioned {
-    color: #8b3a2f;
-    background: #fce8e5;
-  }
-
-  .result-card__status--error {
-    color: var(--color-gray-500);
-    background: var(--color-gray-100);
-  }
-
-  .result-card__status--loading {
-    color: var(--color-gray-500);
-    background: var(--color-gray-100);
-  }
-
-  /* Status icons */
-  .result-card__status--mentioned::before { content: '✓'; margin-right: 2px; }
-  .result-card__status--category::before { content: '~'; margin-right: 2px; }
-  .result-card__status--not_mentioned::before { content: '✗'; margin-right: 2px; }
-  .result-card__status--error::before { content: '—'; margin-right: 2px; }
-
-  /* Expandable response text */
-  .result-card__toggle {
-    background: none;
-    border: none;
-    color: var(--color-green);
-    font-family: var(--font-body);
     font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    padding: 0;
-    text-align: left;
-    transition: color 0.2s ease;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  .result-card__toggle:hover {
-    color: var(--color-amber-dark);
-  }
+  .result-card__status--mentioned    { color: #1a5c27; background: #e8f5ea; }
+  .result-card__status--category     { color: #8a6d1b; background: #fef3cd; }
+  .result-card__status--not_mentioned { color: #8b3a2f; background: #fce8e5; }
+  .result-card__status--error        { color: var(--color-gray-500); background: var(--color-gray-100); }
+  .result-card__status--loading      { color: var(--color-gray-500); background: var(--color-gray-100); }
 
+  .result-card__status--mentioned::before    { content: '✓'; }
+  .result-card__status--category::before     { content: '~'; }
+  .result-card__status--not_mentioned::before { content: '✗'; }
+  .result-card__status--error::before        { content: '—'; }
+
+  /* AI response — always visible, in a subtle inset box */
   .result-card__response {
-    font-size: 0.85rem;
-    color: var(--color-gray-700);
-    line-height: 1.6;
-    padding-top: var(--space-sm);
-    border-top: 1px solid var(--color-gray-100);
-    max-height: 250px;
+    font-size: 0.88rem;
+    color: var(--color-gray-600);
+    line-height: 1.7;
+    padding: var(--space-md) var(--space-lg);
+    background: #f8f7f5;
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--color-gray-200);
+    max-height: 320px;
     overflow-y: auto;
     word-break: break-word;
   }
 
   .result-card__response p {
-    margin: 0 0 0.5em;
+    margin: 0 0 0.6em;
   }
 
   .result-card__response p:last-child {
@@ -558,20 +539,16 @@ import Layout from '../layouts/Layout.astro';
 
   .result-card__response ul,
   .result-card__response ol {
-    margin: 0.25em 0 0.5em;
-    padding-left: 1.25em;
+    margin: 0.3em 0 0.6em;
+    padding-left: 1.5em;
   }
 
   .result-card__response li {
-    margin-bottom: 0.2em;
+    margin-bottom: 0.25em;
   }
 
   .result-card__response strong {
-    color: var(--color-gray-900);
-  }
-
-  .result-card__response--hidden {
-    display: none;
+    color: var(--color-gray-800);
   }
 
   /* Loading skeleton pulse */
@@ -586,14 +563,14 @@ import Layout from '../layouts/Layout.astro';
     50% { opacity: 0.4; }
   }
 
-  /* Scanning state on the button */
   .btn--scanning {
     opacity: 0.8;
     pointer-events: none;
-    position: relative;
   }
 
-  /* --- Summary --- */
+  /* ==============================
+     SUMMARY
+     ============================== */
   .results-summary {
     margin-top: var(--space-2xl);
     text-align: center;
@@ -628,7 +605,9 @@ import Layout from '../layouts/Layout.astro';
     margin: 0 auto;
   }
 
-  /* --- Results CTA --- */
+  /* ==============================
+     RESULTS CTA
+     ============================== */
   .results-cta {
     margin-top: var(--space-2xl);
     text-align: center;
@@ -651,7 +630,9 @@ import Layout from '../layouts/Layout.astro';
     margin: 0 auto var(--space-lg);
   }
 
-  /* --- Bottom CTA --- */
+  /* ==============================
+     BOTTOM CTA
+     ============================== */
   .cta-bottom {
     padding-bottom: 18.22vw;
   }
@@ -661,31 +642,18 @@ import Layout from '../layouts/Layout.astro';
     margin: 0 auto var(--space-xl);
   }
 
-  /* --- Mobile --- */
+  /* ==============================
+     MOBILE
+     ============================== */
   @media (max-width: 768px) {
     .hero {
       padding-top: calc(var(--space-3xl) + var(--header-height));
     }
 
-    .hero__sub {
-      font-size: 1.05rem;
-    }
-
-    .form-row {
-      grid-template-columns: 1fr;
-    }
-
-    .results-header {
-      flex-direction: column;
-    }
-
-    .prompt-group__cards {
-      grid-template-columns: 1fr;
-    }
-
-    .results-legend {
-      gap: var(--space-md);
-    }
+    .hero__sub { font-size: 1.05rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .results-header { flex-direction: column; }
+    .results-legend { gap: var(--space-md); }
   }
 </style>
 
@@ -781,14 +749,11 @@ import Layout from '../layouts/Layout.astro';
   function updatePrompts() {
     let type = businessTypeSelect.value;
     const city = cityInput.value.trim();
-
     if (!type || !city) return;
 
-    // Handle "Other" type
     if (type === 'other') {
       const customType = otherTypeInput.value.trim();
       if (!customType) return;
-      // Build generic prompts for the custom type
       const templates = [
         `Who is the best ${customType.toLowerCase()} in {city}?`,
         `I need ${customType.toLowerCase()} services in {city}, who do you recommend?`,
@@ -799,30 +764,21 @@ import Layout from '../layouts/Layout.astro';
     }
 
     const templates = promptTemplates[type];
-    if (templates) {
-      fillPrompts(templates, city);
-    }
+    if (templates) fillPrompts(templates, city);
   }
 
   function fillPrompts(templates, city) {
     const fields = [prompt1, prompt2, prompt3];
-    templates.forEach((template, i) => {
-      if (fields[i]) {
-        fields[i].value = template.replace(/\{city\}/g, city);
-      }
+    templates.forEach((t, i) => {
+      if (fields[i]) fields[i].value = t.replace(/\{city\}/g, city);
     });
   }
 
-  // Listen for changes on business type, city, and other-type
   businessTypeSelect.addEventListener('change', () => {
     const isOther = businessTypeSelect.value === 'other';
     otherTypeField.hidden = !isOther;
-    if (isOther) {
-      otherTypeInput.required = true;
-    } else {
-      otherTypeInput.required = false;
-      otherTypeInput.value = '';
-    }
+    otherTypeInput.required = isOther;
+    if (!isOther) otherTypeInput.value = '';
     updatePrompts();
   });
 
@@ -831,14 +787,11 @@ import Layout from '../layouts/Layout.astro';
 
   function debounce(fn, ms) {
     let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => fn(...args), ms);
-    };
+    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
   }
 
   // =============================================
-  // SCAN AGAIN — reset to form
+  // SCAN AGAIN
   // =============================================
   scanAgainBtn.addEventListener('click', () => {
     resultsWrap.hidden = true;
@@ -850,7 +803,7 @@ import Layout from '../layouts/Layout.astro';
   });
 
   // =============================================
-  // FORM SUBMISSION — start scan
+  // FORM SUBMISSION — start scan via SSE
   // =============================================
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -873,29 +826,17 @@ import Layout from '../layouts/Layout.astro';
     resultsWrap.hidden = false;
     resultsSummary.hidden = true;
     resultsCta.hidden = true;
+    document.getElementById('results-business-name').textContent = `${businessName} — ${city}`;
 
-    document.getElementById('results-business-name').textContent =
-      `${businessName} — ${city}`;
-
-    // Build the loading skeleton
     buildResultsSkeleton(prompts);
-
-    // Scroll to results
     window.scrollTo({ top: resultsWrap.offsetTop - 120, behavior: 'smooth' });
 
-    // Start SSE scan
+    // SSE scan
     try {
       const response = await fetch('/api/scanner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          businessName,
-          businessType,
-          city,
-          phone,
-          website,
-          prompts,
-        }),
+        body: JSON.stringify({ businessName, businessType, city, phone, website, prompts }),
       });
 
       if (!response.ok) {
@@ -904,7 +845,6 @@ import Layout from '../layouts/Layout.astro';
         return;
       }
 
-      // Read SSE stream
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -916,10 +856,8 @@ import Layout from '../layouts/Layout.astro';
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-
-        // Split on double newline (SSE event boundary)
         const parts = buffer.split('\n\n');
-        buffer = parts.pop(); // keep incomplete event in buffer
+        buffer = parts.pop();
 
         for (const part of parts) {
           if (!part.trim()) continue;
@@ -936,32 +874,24 @@ import Layout from '../layouts/Layout.astro';
           if (!eventType || !data) continue;
 
           let parsed;
-          try {
-            parsed = JSON.parse(data);
-          } catch {
-            // Skip malformed JSON events
-            continue;
-          }
+          try { parsed = JSON.parse(data); }
+          catch { continue; }
 
-          try {
-            if (eventType === 'ai-result') {
-              totalChecks++;
-              if (parsed.score === 'mentioned') mentionedCount++;
-              updateResultCard(parsed);
-            } else if (eventType === 'scan-error') {
-              totalChecks++;
-              updateResultCardError(parsed);
-            } else if (eventType === 'done') {
-              showSummary(mentionedCount, totalChecks);
-            }
-          } catch (cardErr) {
-            console.error('Error building result card:', cardErr, parsed);
+          if (eventType === 'ai-result') {
+            totalChecks++;
+            if (parsed.score === 'mentioned') mentionedCount++;
+            updateResultCard(parsed);
+          } else if (eventType === 'scan-error') {
+            totalChecks++;
+            updateResultCardError(parsed);
+          } else if (eventType === 'done') {
+            showSummary(mentionedCount, totalChecks);
           }
         }
       }
 
-      // If stream ended without a done event, show summary anyway
-      if (!resultsSummary.hidden === false) {
+      // If stream ended without a done event
+      if (resultsSummary.hidden) {
         showSummary(mentionedCount, totalChecks);
       }
 
@@ -971,7 +901,7 @@ import Layout from '../layouts/Layout.astro';
   });
 
   // =============================================
-  // PLATFORM BADGE — returns HTML with real logo
+  // PLATFORM BADGE — logo in a pill
   // =============================================
   const platformLogos = {
     chatgpt: '/logos/chatgpt-logo.png',
@@ -989,64 +919,56 @@ import Layout from '../layouts/Layout.astro';
     const logo = platformLogos[platformId];
     const label = platformLabels[platformId] || escapeHtml(platformName);
     if (logo) {
-      // Wordmark logos already contain the name — show just the image
       return `<span class="result-card__platform"><img src="${logo}" alt="${label}" class="result-card__platform-logo" /></span>`;
     }
-    return `<span class="result-card__platform">${label}</span>`;
+    return `<span class="result-card__platform">${escapeHtml(label)}</span>`;
   }
 
   // =============================================
-  // MARKDOWN RENDERER — lightweight, no dependencies
+  // MARKDOWN RENDERER
   // =============================================
   function renderMarkdown(text) {
     if (!text) return '';
-
     try {
-    // Escape HTML first to prevent injection
-    let html = escapeHtml(String(text));
+      let html = escapeHtml(String(text));
 
-    // Bold: **text** or __text__
-    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+      // Bold
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
 
-    // Italic: *text* or _text_ (but not inside words with underscores)
-    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      // Italic
+      html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
 
-    // Convert blocks of numbered list items
-    html = html.replace(/(?:^|\n)((?:\d+\.\s+.+(?:\n|$))+)/g, (match, block) => {
-      const items = block.trim().split('\n').map((line) => {
-        const content = line.replace(/^\d+\.\s+/, '');
-        return `<li>${content}</li>`;
-      }).join('');
-      return `\n<ol>${items}</ol>\n`;
-    });
+      // Numbered lists
+      html = html.replace(/(?:^|\n)((?:\d+\.\s+.+(?:\n|$))+)/g, (_, block) => {
+        const items = block.trim().split('\n').map((line) =>
+          `<li>${line.replace(/^\d+\.\s+/, '')}</li>`
+        ).join('');
+        return `\n<ol>${items}</ol>\n`;
+      });
 
-    // Convert blocks of bullet list items (- or *)
-    html = html.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, (match, block) => {
-      const items = block.trim().split('\n').map((line) => {
-        const content = line.replace(/^[-*]\s+/, '');
-        return `<li>${content}</li>`;
-      }).join('');
-      return `\n<ul>${items}</ul>\n`;
-    });
+      // Bullet lists
+      html = html.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, (_, block) => {
+        const items = block.trim().split('\n').map((line) =>
+          `<li>${line.replace(/^[-*]\s+/, '')}</li>`
+        ).join('');
+        return `\n<ul>${items}</ul>\n`;
+      });
 
-    // Paragraphs: split on double newlines
-    html = html
-      .split(/\n{2,}/)
-      .map((block) => {
-        block = block.trim();
-        if (!block) return '';
-        // Don't wrap list blocks in <p>
-        if (block.startsWith('<ol>') || block.startsWith('<ul>')) return block;
-        return `<p>${block.replace(/\n/g, '<br>')}</p>`;
-      })
-      .filter(Boolean)
-      .join('');
+      // Paragraphs
+      html = html
+        .split(/\n{2,}/)
+        .map((b) => {
+          b = b.trim();
+          if (!b) return '';
+          if (b.startsWith('<ol>') || b.startsWith('<ul>')) return b;
+          return `<p>${b.replace(/\n/g, '<br>')}</p>`;
+        })
+        .filter(Boolean)
+        .join('');
 
-    // Single newlines within paragraphs → <br> (already handled above)
-    return html;
+      return html;
     } catch {
-      // If markdown rendering fails, return plain escaped text
       return escapeHtml(String(text)).replace(/\n/g, '<br>');
     }
   }
@@ -1082,8 +1004,10 @@ import Layout from '../layouts/Layout.astro';
         card.className = 'result-card result-card--loading';
         card.id = `result-${promptIndex}-${platform.id}`;
         card.innerHTML = `
-          ${platformBadge(platform.id, platform.name)}
-          <span class="result-card__status result-card__status--loading">Scanning…</span>
+          <div class="result-card__header">
+            ${platformBadge(platform.id, platform.name)}
+            <span class="result-card__status result-card__status--loading">Scanning…</span>
+          </div>
         `;
         cards.appendChild(card);
       });
@@ -1098,7 +1022,6 @@ import Layout from '../layouts/Layout.astro';
   // UPDATE RESULT CARD — from SSE event
   // =============================================
   function updateResultCard(data) {
-    // Find the matching card
     const promptIndex = findPromptIndex(data.prompt);
     const cardId = `result-${promptIndex}-${data.platform}`;
     const card = document.getElementById(cardId);
@@ -1112,30 +1035,15 @@ import Layout from '../layouts/Layout.astro';
       not_mentioned: 'Not Mentioned',
     };
 
-    // Build the card with separate elements for reliable toggling
-    const badgeHtml = platformBadge(data.platform, data.platformName);
-    const statusHtml = `<span class="result-card__status result-card__status--${data.score}">${statusLabels[data.score] || data.score}</span>`;
-    const renderedResponse = renderMarkdown(data.response);
+    const statusText = statusLabels[data.score] || data.score;
 
-    card.innerHTML = badgeHtml + statusHtml;
-
-    // Create toggle button
-    const toggleBtn = document.createElement('button');
-    toggleBtn.className = 'result-card__toggle';
-    toggleBtn.textContent = 'Show AI response ▸';
-    card.appendChild(toggleBtn);
-
-    // Create response div
-    const responseDiv = document.createElement('div');
-    responseDiv.className = 'result-card__response result-card__response--hidden';
-    responseDiv.innerHTML = renderedResponse;
-    card.appendChild(responseDiv);
-
-    // Wire up toggle directly
-    toggleBtn.addEventListener('click', () => {
-      const hidden = responseDiv.classList.toggle('result-card__response--hidden');
-      toggleBtn.textContent = hidden ? 'Show AI response ▸' : 'Hide response ▾';
-    });
+    card.innerHTML = `
+      <div class="result-card__header">
+        ${platformBadge(data.platform, data.platformName)}
+        <span class="result-card__status result-card__status--${data.score}">${statusText}</span>
+      </div>
+      <div class="result-card__response">${renderMarkdown(data.response)}</div>
+    `;
   }
 
   function updateResultCardError(data) {
@@ -1146,21 +1054,21 @@ import Layout from '../layouts/Layout.astro';
 
     card.classList.remove('result-card--loading');
     card.innerHTML = `
-      ${platformBadge(data.source, data.source)}
-      <span class="result-card__status result-card__status--error">Could Not Check</span>
-      <span class="result-card__error-reason" style="font-size:0.8rem;color:var(--color-gray-500);">${escapeHtml(data.reason)}</span>
+      <div class="result-card__header">
+        ${platformBadge(data.source, data.source)}
+        <span class="result-card__status result-card__status--error">Could Not Check</span>
+      </div>
+      <p style="font-size:0.85rem;color:var(--color-gray-500);margin:0;">${escapeHtml(data.reason)}</p>
     `;
   }
 
   function findPromptIndex(prompt) {
-    // Find which prompt group this result belongs to
     const groups = resultsGrid.querySelectorAll('.prompt-group__prompt');
     for (let i = 0; i < groups.length; i++) {
-      // Compare removing quotes and trimming
       const groupPrompt = groups[i].textContent.replace(/^"|"$/g, '');
       if (groupPrompt === prompt) return i;
     }
-    return 0; // fallback
+    return 0;
   }
 
   // =============================================
@@ -1174,14 +1082,11 @@ import Layout from '../layouts/Layout.astro';
     const summaryText = document.getElementById('summary-text');
 
     if (pct >= 70) {
-      summaryText.textContent =
-        "Great visibility! Your business is showing up in most AI responses. There may still be room to improve consistency across platforms.";
+      summaryText.textContent = "Great visibility! Your business is showing up in most AI responses. There may still be room to improve consistency across platforms.";
     } else if (pct >= 30) {
-      summaryText.textContent =
-        "Your business has some AI visibility, but there's room to improve. Optimizing your online presence can help AI assistants recommend you more consistently.";
+      summaryText.textContent = "Your business has some AI visibility, but there's room to improve. Optimizing your online presence can help AI assistants recommend you more consistently.";
     } else {
-      summaryText.textContent =
-        "AI assistants aren't recommending your business yet. This is common — most local businesses haven't optimized for AI visibility. The good news: getting ahead of this now puts you in front of competitors.";
+      summaryText.textContent = "AI assistants aren't recommending your business yet. This is common — most local businesses haven't optimized for AI visibility. The good news: getting ahead of this now puts you in front of competitors.";
     }
 
     resultsSummary.hidden = false;
