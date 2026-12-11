@@ -112,8 +112,8 @@ export async function onRequestPost(context) {
   }
 }
 
-// Block GET and other methods
-export async function onRequest() {
+// Block GET requests
+export async function onRequestGet() {
   return new Response("Method not allowed", { status: 405 });
 }
 
