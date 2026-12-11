@@ -417,53 +417,55 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* Prompt group — white card container */
+  /* ==============================
+     PROMPT GROUP — outer bubble
+     ============================== */
   .prompt-group {
     background: var(--color-white);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
-    overflow: hidden;
+    padding: var(--space-xl);
   }
 
   .prompt-group__header {
-    padding: var(--space-lg) var(--space-xl);
-    border-bottom: 1px solid var(--color-gray-100);
-    font-size: 0.85rem;
-    color: var(--color-gray-500);
+    margin-bottom: var(--space-lg);
   }
 
-  .prompt-group__header strong {
-    color: var(--color-gray-700);
+  .prompt-group__label {
+    color: var(--color-gray-400);
     font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   .prompt-group__prompt {
     color: var(--color-gray-900);
-    font-style: italic;
+    font-size: 1.05rem;
+    font-weight: 600;
     display: block;
     margin-top: var(--space-xs);
-    font-size: 0.95rem;
+    line-height: 1.5;
   }
 
   /* Cards stack vertically inside each prompt group */
   .prompt-group__cards {
     display: flex;
     flex-direction: column;
+    gap: var(--space-md);
   }
 
   /* ==============================
-     INDIVIDUAL RESULT CARD
+     INDIVIDUAL RESULT CARD — inner bubble
      ============================== */
   .result-card {
-    background: var(--color-white);
+    background: #f8f7f5;
     padding: var(--space-lg) var(--space-xl);
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    border-top: 1px solid var(--color-gray-100);
-  }
-
-  .result-card:first-child {
-    border-top: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-gray-100);
   }
 
   /* Card header: logo badge + status pill side-by-side */
@@ -493,37 +495,44 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* Status pill */
-  .result-card__status {
-    display: inline-flex;
+  /* Status line with colored dot */
+  .result-card__status-line {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    padding: 4px 12px;
-    border-radius: 999px;
-    white-space: nowrap;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-gray-200);
   }
 
-  .result-card__status--mentioned    { color: #1a5c27; background: #e8f5ea; }
-  .result-card__status--category     { color: #8a6d1b; background: #fef3cd; }
-  .result-card__status--not_mentioned { color: #8b3a2f; background: #fce8e5; }
-  .result-card__status--error        { color: var(--color-gray-500); background: var(--color-gray-100); }
-  .result-card__status--loading      { color: var(--color-gray-500); background: var(--color-gray-100); }
+  .result-card__status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
 
-  .result-card__status--mentioned::before    { content: '✓'; }
-  .result-card__status--category::before     { content: '~'; }
-  .result-card__status--not_mentioned::before { content: '✗'; }
-  .result-card__status--error::before        { content: '—'; }
+  .result-card__status-dot--mentioned    { background-color: #2d7a3a; }
+  .result-card__status-dot--category     { background-color: var(--color-amber); }
+  .result-card__status-dot--not_mentioned { background-color: #c0695a; }
+  .result-card__status-dot--error        { background-color: var(--color-gray-300); }
+  .result-card__status-dot--loading      { background-color: var(--color-gray-300); }
 
-  /* AI response — always visible, in a subtle inset box */
+  .result-card__status-text {
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .result-card__status-text--mentioned    { color: #1a5c27; }
+  .result-card__status-text--category     { color: #8a6d1b; }
+  .result-card__status-text--not_mentioned { color: #8b3a2f; }
+  .result-card__status-text--error        { color: var(--color-gray-500); }
+  .result-card__status-text--loading      { color: var(--color-gray-500); }
+
+  /* AI response — below the status separator */
   .result-card__response {
     font-size: 0.88rem;
     color: var(--color-gray-600);
     line-height: 1.7;
-    padding: var(--space-md) var(--space-lg);
-    background: #f8f7f5;
-    border-radius: var(--radius-md);
-    border-left: 3px solid var(--color-gray-200);
     max-height: 320px;
     overflow-y: auto;
     word-break: break-word;
@@ -552,9 +561,11 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* Loading skeleton pulse */
-  .result-card--loading .result-card__status {
-    width: 120px;
-    height: 28px;
+  .result-card--loading .result-card__status-text {
+    width: 80px;
+    height: 16px;
+    background: var(--color-gray-100);
+    border-radius: var(--radius-sm);
     animation: pulse 1.5s ease-in-out infinite;
   }
 
@@ -992,8 +1003,8 @@ import Layout from '../layouts/Layout.astro';
       const header = document.createElement('div');
       header.className = 'prompt-group__header';
       header.innerHTML = `
-        <strong>Prompt ${promptIndex + 1}</strong>
-        <span class="prompt-group__prompt">"${escapeHtml(prompt)}"</span>
+        <span class="prompt-group__label">Prompt ${promptIndex + 1}</span>
+        <span class="prompt-group__prompt">${escapeHtml(prompt)}</span>
       `;
 
       const cards = document.createElement('div');
@@ -1006,7 +1017,10 @@ import Layout from '../layouts/Layout.astro';
         card.innerHTML = `
           <div class="result-card__header">
             ${platformBadge(platform.id, platform.name)}
-            <span class="result-card__status result-card__status--loading">Scanning…</span>
+          </div>
+          <div class="result-card__status-line">
+            <span class="result-card__status-dot result-card__status-dot--loading"></span>
+            <span class="result-card__status-text result-card__status-text--loading">Scanning…</span>
           </div>
         `;
         cards.appendChild(card);
@@ -1040,9 +1054,12 @@ import Layout from '../layouts/Layout.astro';
     card.innerHTML = `
       <div class="result-card__header">
         ${platformBadge(data.platform, data.platformName)}
-        <span class="result-card__status result-card__status--${data.score}">${statusText}</span>
       </div>
-      <div class="result-card__response">${renderMarkdown(data.response)}</div>
+      <div class="result-card__status-line">
+        <span class="result-card__status-dot result-card__status-dot--${data.score}"></span>
+        <span class="result-card__status-text result-card__status-text--${data.score}">${statusText}</span>
+      </div>
+      ${data.response ? `<div class="result-card__response">${renderMarkdown(data.response)}</div>` : ''}
     `;
   }
 
@@ -1056,7 +1073,10 @@ import Layout from '../layouts/Layout.astro';
     card.innerHTML = `
       <div class="result-card__header">
         ${platformBadge(data.source, data.source)}
-        <span class="result-card__status result-card__status--error">Could Not Check</span>
+      </div>
+      <div class="result-card__status-line">
+        <span class="result-card__status-dot result-card__status-dot--error"></span>
+        <span class="result-card__status-text result-card__status-text--error">Could Not Check</span>
       </div>
       <p style="font-size:0.85rem;color:var(--color-gray-500);margin:0;">${escapeHtml(data.reason)}</p>
     `;
