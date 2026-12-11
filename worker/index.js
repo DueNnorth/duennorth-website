@@ -203,7 +203,7 @@ async function handleScanner(request, env) {
 
     // Google PageSpeed Insights (free, no key needed)
     websiteChecks.push(
-      checkPageSpeed(siteUrl)
+      checkPageSpeed(siteUrl, env)
         .then((result) => {
           websiteCounters.pagespeed = result;
           return sendEvent("website-result", result);
@@ -828,11 +828,12 @@ async function checkHere(ctx, env) {
 }
 
 // =============================================
-// WEBSITE — PageSpeed Insights (free, no key)
+// WEBSITE — PageSpeed Insights (free with API key — 25,000/day)
 // =============================================
 
-async function checkPageSpeed(url) {
-  const apiUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE`;
+async function checkPageSpeed(url, env) {
+  const keyParam = env?.PAGESPEED_API_KEY ? `&key=${env.PAGESPEED_API_KEY}` : "";
+  const apiUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE${keyParam}`;
 
   const res = await fetch(apiUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
 
@@ -854,7 +855,7 @@ async function checkPageSpeed(url) {
   if (audits["speed-index"]) cwv.si = audits["speed-index"].displayValue;
 
   // Now get desktop scores too
-  const desktopUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP`;
+  const desktopUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP${keyParam}`;
   let desktopScores = {};
   try {
     const dRes = await fetch(desktopUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
