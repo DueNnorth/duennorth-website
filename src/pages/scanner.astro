@@ -898,8 +898,8 @@ import Layout from '../layouts/Layout.astro';
   }
   .ps-cwv__list {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-md);
+    flex-direction: column;
+    gap: var(--space-xs);
     list-style: none;
     padding: 0;
     margin: 0;
@@ -907,9 +907,17 @@ import Layout from '../layouts/Layout.astro';
   .ps-cwv__item {
     font-size: 0.82rem;
     color: var(--color-gray-600);
+    line-height: 1.4;
   }
   .ps-cwv__item strong {
     color: var(--color-gray-800);
+  }
+  .ps-cwv__hint {
+    color: var(--color-gray-400);
+    font-size: 0.78rem;
+  }
+  .ps-score[title] {
+    cursor: help;
   }
   .ps-device-label {
     font-size: 0.78rem;
@@ -1750,7 +1758,7 @@ import Layout from '../layouts/Layout.astro';
     psCard.innerHTML = `
       <h4 class="ps-card__title">PageSpeed Insights</h4>
       <div class="ps-scores">
-        ${['Perf', 'A11y', 'Best P.', 'SEO'].map(label => `
+        ${['Speed', 'Access.', 'Quality', 'SEO'].map(label => `
           <div class="ps-score">
             <div class="ps-score__value" style="color:var(--color-gray-300);border-color:var(--color-gray-200);background:var(--color-gray-50);">—</div>
             <span class="ps-score__label">${label}</span>
@@ -1818,35 +1826,35 @@ import Layout from '../layouts/Layout.astro';
     // Mobile scores
     html += `<p class="ps-device-label">Mobile</p>`;
     html += `<div class="ps-scores">`;
-    html += scoreCircle(m.performance, 'Perf');
-    html += scoreCircle(m.accessibility, 'A11y');
-    html += scoreCircle(m.bestPractices, 'Best P.');
-    html += scoreCircle(m.seo, 'SEO');
+    html += scoreCircle(m.performance, 'Speed', 'How fast your site loads for visitors');
+    html += scoreCircle(m.accessibility, 'Access.', 'How usable your site is for people with disabilities');
+    html += scoreCircle(m.bestPractices, 'Quality', 'Whether your site follows modern web standards');
+    html += scoreCircle(m.seo, 'SEO', 'How well search engines can find and understand your site');
     html += `</div>`;
 
     // Desktop scores (if available)
     if (d && d.performance !== undefined) {
       html += `<p class="ps-device-label">Desktop</p>`;
       html += `<div class="ps-scores">`;
-      html += scoreCircle(d.performance, 'Perf');
-      html += scoreCircle(d.accessibility, 'A11y');
-      html += scoreCircle(d.bestPractices, 'Best P.');
-      html += scoreCircle(d.seo, 'SEO');
+      html += scoreCircle(d.performance, 'Speed', 'How fast your site loads for visitors');
+      html += scoreCircle(d.accessibility, 'Access.', 'How usable your site is for people with disabilities');
+      html += scoreCircle(d.bestPractices, 'Quality', 'Whether your site follows modern web standards');
+      html += scoreCircle(d.seo, 'SEO', 'How well search engines can find and understand your site');
       html += `</div>`;
     }
 
     // Core Web Vitals
     const cwvItems = [];
-    if (cwv.lcp) cwvItems.push(`<li class="ps-cwv__item"><strong>LCP:</strong> ${escapeHtml(cwv.lcp)}</li>`);
-    if (cwv.fcp) cwvItems.push(`<li class="ps-cwv__item"><strong>FCP:</strong> ${escapeHtml(cwv.fcp)}</li>`);
-    if (cwv.tbt) cwvItems.push(`<li class="ps-cwv__item"><strong>TBT:</strong> ${escapeHtml(cwv.tbt)}</li>`);
-    if (cwv.cls) cwvItems.push(`<li class="ps-cwv__item"><strong>CLS:</strong> ${escapeHtml(cwv.cls)}</li>`);
-    if (cwv.si) cwvItems.push(`<li class="ps-cwv__item"><strong>SI:</strong> ${escapeHtml(cwv.si)}</li>`);
+    if (cwv.fcp) cwvItems.push(`<li class="ps-cwv__item"><strong>First paint:</strong> ${escapeHtml(cwv.fcp)} <span class="ps-cwv__hint">— how quickly visitors see something on screen</span></li>`);
+    if (cwv.lcp) cwvItems.push(`<li class="ps-cwv__item"><strong>Main content loaded:</strong> ${escapeHtml(cwv.lcp)} <span class="ps-cwv__hint">— when your page's main content is visible</span></li>`);
+    if (cwv.tbt) cwvItems.push(`<li class="ps-cwv__item"><strong>Responsiveness:</strong> ${escapeHtml(cwv.tbt)} <span class="ps-cwv__hint">— delay before visitors can click or tap</span></li>`);
+    if (cwv.cls) cwvItems.push(`<li class="ps-cwv__item"><strong>Visual stability:</strong> ${escapeHtml(cwv.cls)} <span class="ps-cwv__hint">— how much the page shifts around while loading</span></li>`);
+    if (cwv.si) cwvItems.push(`<li class="ps-cwv__item"><strong>Visual completeness:</strong> ${escapeHtml(cwv.si)} <span class="ps-cwv__hint">— how quickly the full page appears</span></li>`);
 
     if (cwvItems.length > 0) {
       html += `
         <div class="ps-cwv">
-          <p class="ps-cwv__title">Core Web Vitals</p>
+          <p class="ps-cwv__title">Loading Details</p>
           <ul class="ps-cwv__list">${cwvItems.join('')}</ul>
         </div>
       `;
@@ -1876,10 +1884,10 @@ import Layout from '../layouts/Layout.astro';
     card.innerHTML = html;
   }
 
-  function scoreCircle(val, label) {
+  function scoreCircle(val, label, tooltip) {
     const cls = scoreClass(val);
     return `
-      <div class="ps-score">
+      <div class="ps-score" ${tooltip ? `title="${escapeHtml(tooltip)}"` : ''}>
         <div class="ps-score__value ps-score__value--${cls}">${val}</div>
         <span class="ps-score__label">${escapeHtml(label)}</span>
       </div>
@@ -1915,8 +1923,8 @@ import Layout from '../layouts/Layout.astro';
           <span class="schema-status__text">No structured data found</span>
         </div>
         <div class="schema-insight">
-          <p class="schema-insight__comment">Your website doesn't have Schema.org JSON-LD markup. This structured data helps search engines and AI models understand your business information — name, address, hours, services, and more.</p>
-          <p class="schema-insight__action"><strong>Next step:</strong> Add LocalBusiness JSON-LD schema to your homepage. This is one of the most impactful SEO improvements for local businesses.</p>
+          <p class="schema-insight__comment">Your website doesn't have structured data markup. This is behind-the-scenes code that helps search engines and AI assistants understand your business — your name, address, hours, services, and more. Without it, they have to guess.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Ask your web developer to add LocalBusiness schema to your homepage. If you don't have a developer, this is something we can help with.</p>
         </div>
       `;
       return;
@@ -1934,7 +1942,7 @@ import Layout from '../layouts/Layout.astro';
         </p>
         <div class="schema-insight">
           <p class="schema-insight__comment">Your site has some structured data, but it's missing a LocalBusiness (or similar) schema. Without it, search engines can't reliably extract your business details like name, address, phone, and hours.</p>
-          <p class="schema-insight__action"><strong>Next step:</strong> Add a LocalBusiness JSON-LD block alongside your existing schema.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Ask your web developer to add a LocalBusiness block to your existing structured data, so search engines can pull your business details directly.</p>
         </div>
       `;
       return;
@@ -1993,7 +2001,7 @@ import Layout from '../layouts/Layout.astro';
       html += `
         <div class="schema-insight">
           <p class="schema-insight__comment" style="color:#b45309;">Your schema markup contains business info that doesn't match what you entered. Inconsistent NAP data across your website and directory listings can hurt your local search rankings.</p>
-          <p class="schema-insight__action"><strong>Next step:</strong> Update your website's schema markup to match your current business information.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Share these results with your web developer so they can update your site's structured data to match your current business info.</p>
         </div>
       `;
     } else if (data.napMatch === 'match') {
@@ -2001,8 +2009,8 @@ import Layout from '../layouts/Layout.astro';
         <div class="schema-insight">
           <p class="schema-insight__comment">Your schema markup matches the business information you entered — that's great for consistency.</p>
           ${data.fieldsMissing.length > 0
-            ? `<p class="schema-insight__action"><strong>Next step:</strong> Add the missing fields (${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', …' : ''}) for even better search engine and AI visibility.</p>`
-            : `<p class="schema-insight__action"><strong>Next step:</strong> Your schema is comprehensive. Keep it updated as your business evolves.</p>`
+            ? `<p class="schema-insight__action"><strong>Next step:</strong> Ask your web developer to add the missing fields (${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', …' : ''}) for even better visibility in search engines and AI assistants.</p>`
+            : `<p class="schema-insight__action"><strong>Next step:</strong> Your structured data is comprehensive — no changes needed. Just keep it updated as your business info changes.</p>`
           }
         </div>
       `;
@@ -2011,8 +2019,8 @@ import Layout from '../layouts/Layout.astro';
       html += `
         <div class="schema-insight">
           ${data.fieldsMissing.length > 0
-            ? `<p class="schema-insight__comment">Your schema covers the basics but is missing some recommended fields.</p><p class="schema-insight__action"><strong>Next step:</strong> Add ${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', and more' : ''} to improve how search engines and AI models understand your business.</p>`
-            : `<p class="schema-insight__comment">Your schema markup is thorough — nice work.</p><p class="schema-insight__action"><strong>Next step:</strong> Keep your schema updated as your business information changes.</p>`
+            ? `<p class="schema-insight__comment">Your schema covers the basics but is missing some recommended fields.</p><p class="schema-insight__action"><strong>Next step:</strong> Ask your web developer to add ${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', and more' : ''} to improve how search engines and AI models understand your business. If you don't have a developer, this is something we can help with.</p>`
+            : `<p class="schema-insight__comment">Your schema markup is thorough — nice work.</p><p class="schema-insight__action"><strong>Next step:</strong> No changes needed. Just keep it updated when your business info changes.</p>`
           }
         </div>
       `;
