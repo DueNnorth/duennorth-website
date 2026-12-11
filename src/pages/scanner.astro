@@ -463,20 +463,15 @@ import Layout from '../layouts/Layout.astro';
   .result-card__platform {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    padding: 6px 14px;
+    padding: 8px 14px;
     border-radius: 999px;
     width: fit-content;
     border: 1px solid var(--color-gray-200);
     background: var(--color-white);
-    color: var(--color-gray-900);
   }
 
   .result-card__platform-logo {
-    height: 18px;
+    height: 22px;
     width: auto;
     flex-shrink: 0;
     display: block;
@@ -940,9 +935,15 @@ import Layout from '../layouts/Layout.astro';
 
           if (!eventType || !data) continue;
 
+          let parsed;
           try {
-            const parsed = JSON.parse(data);
+            parsed = JSON.parse(data);
+          } catch {
+            // Skip malformed JSON events
+            continue;
+          }
 
+          try {
             if (eventType === 'ai-result') {
               totalChecks++;
               if (parsed.score === 'mentioned') mentionedCount++;
@@ -953,8 +954,8 @@ import Layout from '../layouts/Layout.astro';
             } else if (eventType === 'done') {
               showSummary(mentionedCount, totalChecks);
             }
-          } catch {
-            // Skip malformed events
+          } catch (cardErr) {
+            console.error('Error building result card:', cardErr, parsed);
           }
         }
       }
@@ -987,10 +988,11 @@ import Layout from '../layouts/Layout.astro';
   function platformBadge(platformId, platformName) {
     const logo = platformLogos[platformId];
     const label = platformLabels[platformId] || escapeHtml(platformName);
-    const logoImg = logo
-      ? `<img src="${logo}" alt="${label}" class="result-card__platform-logo" />`
-      : '';
-    return `<span class="result-card__platform">${logoImg}${label}</span>`;
+    if (logo) {
+      // Wordmark logos already contain the name — show just the image
+      return `<span class="result-card__platform"><img src="${logo}" alt="${label}" class="result-card__platform-logo" /></span>`;
+    }
+    return `<span class="result-card__platform">${label}</span>`;
   }
 
   // =============================================
@@ -999,8 +1001,9 @@ import Layout from '../layouts/Layout.astro';
   function renderMarkdown(text) {
     if (!text) return '';
 
+    try {
     // Escape HTML first to prevent injection
-    let html = escapeHtml(text);
+    let html = escapeHtml(String(text));
 
     // Bold: **text** or __text__
     html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -1042,6 +1045,10 @@ import Layout from '../layouts/Layout.astro';
 
     // Single newlines within paragraphs → <br> (already handled above)
     return html;
+    } catch {
+      // If markdown rendering fails, return plain escaped text
+      return escapeHtml(String(text)).replace(/\n/g, '<br>');
+    }
   }
 
   // =============================================

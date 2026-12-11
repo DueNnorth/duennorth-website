@@ -119,7 +119,7 @@ async function scoreAndSend(sendEvent, prompt, platformId, platformName, respons
     platform: platformId,
     platformName,
     score,
-    response: truncate(response, 1500),
+    response: truncate(response, 4000),
   });
 }
 
