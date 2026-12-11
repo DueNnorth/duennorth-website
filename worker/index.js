@@ -6,12 +6,20 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // POST /api/contact — handle the contact form
     if (url.pathname === "/api/contact" && request.method === "POST") {
       return handleContactForm(request, env);
     }
 
-    // Any other /api/* route gets a 404
-    return new Response("Not found", { status: 404 });
+    // GET /api/contact — method not allowed
+    if (url.pathname.startsWith("/api/")) {
+      return new Response("Not found", { status: 404 });
+    }
+
+    // Everything else: pass through to static assets.
+    // Cloudflare will serve the matching static file from dist/,
+    // or the 404.html page if no file matches.
+    return env.ASSETS.fetch(request);
   },
 };
 
