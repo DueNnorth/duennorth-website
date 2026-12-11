@@ -1,17 +1,27 @@
-// functions/api/contact.js — Cloudflare Pages Function
-// Receives contact/waitlist form submissions and emails them via Resend.
+// worker/index.js — Cloudflare Worker entry point
+// Handles API routes. Static assets are served automatically
+// for all non-/api/* paths via the assets config in wrangler.json.
 
-export async function onRequestPost(context) {
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/contact" && request.method === "POST") {
+      return handleContactForm(request, env);
+    }
+
+    // Any other /api/* route gets a 404
+    return new Response("Not found", { status: 404 });
+  },
+};
+
+async function handleContactForm(request, env) {
   try {
-    const formData = await context.request.formData();
+    const formData = await request.formData();
 
     // Honeypot check — if this hidden field has a value, it's a bot
     if (formData.get("_honey")) {
-      // Return success to the bot so it thinks it worked
-      return new Response(JSON.stringify({ ok: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      return jsonResponse({ ok: true }, 200);
     }
 
     // Extract form fields
@@ -25,17 +35,17 @@ export async function onRequestPost(context) {
 
     // Validate required fields
     if (!name || !business || !email) {
-      return new Response(
-        JSON.stringify({ ok: false, error: "Name, business name, and email are required." }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+      return jsonResponse(
+        { ok: false, error: "Name, business name, and email are required." },
+        400
       );
     }
 
     // Basic email format check
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(
-        JSON.stringify({ ok: false, error: "Please provide a valid email address." }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+      return jsonResponse(
+        { ok: false, error: "Please provide a valid email address." },
+        400
       );
     }
 
@@ -78,7 +88,7 @@ export async function onRequestPost(context) {
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${context.env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -93,31 +103,29 @@ export async function onRequestPost(context) {
     if (!resendResponse.ok) {
       const errorData = await resendResponse.text();
       console.error("Resend API error:", errorData);
-      return new Response(
-        JSON.stringify({ ok: false, error: "Something went wrong sending your message. Please try again." }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+      return jsonResponse(
+        { ok: false, error: "Something went wrong sending your message. Please try again." },
+        500
       );
     }
 
-    return new Response(
-      JSON.stringify({ ok: true }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
-    );
+    return jsonResponse({ ok: true }, 200);
   } catch (err) {
     console.error("Contact form error:", err);
-    return new Response(
-      JSON.stringify({ ok: false, error: "Something went wrong. Please try again or email us directly." }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+    return jsonResponse(
+      { ok: false, error: "Something went wrong. Please try again or email us directly." },
+      500
     );
   }
 }
 
-// Block GET requests
-export async function onRequestGet() {
-  return new Response("Method not allowed", { status: 405 });
+function jsonResponse(data, status) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
-// Prevent XSS in email body
 function escapeHtml(str) {
   return str
     .replace(/&/g, "&amp;")
