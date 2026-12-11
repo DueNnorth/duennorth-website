@@ -461,11 +461,52 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .result-card__platform {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 0.8rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-gray-500);
+    letter-spacing: 0.04em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .result-card__platform-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .result-card__platform--chatgpt {
+    background: #e8f5f0;
+    color: #0d7a4f;
+  }
+
+  .result-card__platform--chatgpt .result-card__platform-icon {
+    background: #10a37f;
+  }
+
+  .result-card__platform--claude {
+    background: #fef0e6;
+    color: #c2591a;
+  }
+
+  .result-card__platform--claude .result-card__platform-icon {
+    background: #d97706;
+  }
+
+  .result-card__platform--gemini {
+    background: #e8f0fe;
+    color: #1a56db;
+  }
+
+  .result-card__platform--gemini .result-card__platform-icon {
+    background: #4285f4;
   }
 
   .result-card__status {
@@ -536,6 +577,12 @@ import Layout from '../layouts/Layout.astro';
     border-top: 1px solid var(--color-gray-100);
     max-height: 200px;
     overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .result-card__response--hidden {
+    display: none;
   }
 
   /* Loading skeleton pulse */
@@ -929,6 +976,18 @@ import Layout from '../layouts/Layout.astro';
   });
 
   // =============================================
+  // PLATFORM BADGE — returns HTML for branded badge
+  // =============================================
+  function platformBadge(platformId, platformName) {
+    const icons = {
+      chatgpt: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1L6.5 4L9.5 4.5L7.25 6.75L7.75 9.5L5 8L2.25 9.5L2.75 6.75L0.5 4.5L3.5 4L5 1Z" fill="white"/></svg></span>`,
+      claude: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="3" fill="white"/></svg></span>`,
+      gemini: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 0.5C5 5 5 5 9.5 5C5 5 5 5 5 9.5C5 5 5 5 0.5 5C5 5 5 5 5 0.5Z" fill="white"/></svg></span>`,
+    };
+    return `<span class="result-card__platform result-card__platform--${platformId}">${icons[platformId] || ''}${escapeHtml(platformName)}</span>`;
+  }
+
+  // =============================================
   // BUILD RESULTS SKELETON
   // =============================================
   function buildResultsSkeleton(prompts) {
@@ -959,7 +1018,7 @@ import Layout from '../layouts/Layout.astro';
         card.className = 'result-card result-card--loading';
         card.id = `result-${promptIndex}-${platform.id}`;
         card.innerHTML = `
-          <span class="result-card__platform">${platform.name}</span>
+          ${platformBadge(platform.id, platform.name)}
           <span class="result-card__status result-card__status--loading">Scanning…</span>
         `;
         cards.appendChild(card);
@@ -990,14 +1049,14 @@ import Layout from '../layouts/Layout.astro';
     };
 
     card.innerHTML = `
-      <span class="result-card__platform">${escapeHtml(data.platformName)}</span>
+      ${platformBadge(data.platform, data.platformName)}
       <span class="result-card__status result-card__status--${data.score}">
         ${statusLabels[data.score] || data.score}
       </span>
-      <button class="result-card__toggle" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden; this.textContent = this.nextElementSibling.hidden ? 'Show AI response ▸' : 'Hide response ▾';">
+      <button class="result-card__toggle" data-toggle-response>
         Show AI response ▸
       </button>
-      <div class="result-card__response" hidden>${escapeHtml(data.response)}</div>
+      <div class="result-card__response result-card__response--hidden">${escapeHtml(data.response)}</div>
     `;
   }
 
@@ -1009,25 +1068,24 @@ import Layout from '../layouts/Layout.astro';
 
     card.classList.remove('result-card--loading');
     card.innerHTML = `
-      <span class="result-card__platform">${escapeHtml(data.source)}</span>
+      ${platformBadge(data.source, data.source)}
       <span class="result-card__status result-card__status--error">Could Not Check</span>
       <span class="result-card__error-reason" style="font-size:0.8rem;color:var(--color-gray-500);">${escapeHtml(data.reason)}</span>
     `;
   }
 
-  // Track prompts for index lookup
-  let scanPrompts = [];
-  const originalSubmit = form.onsubmit;
+  // Event delegation for toggle buttons (handles dynamically created elements)
+  resultsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-toggle-response]');
+    if (!btn) return;
 
-  // Monkey-patch: store prompts on submit
-  const origListener = form.addEventListener;
-  // We'll use a simpler approach: store prompts when building skeleton
-  const _buildResultsSkeleton = buildResultsSkeleton;
-  // Actually, let's just use a global
-  // We already set scanPrompts in buildResultsSkeleton — let me fix this
+    const responseDiv = btn.nextElementSibling;
+    if (!responseDiv) return;
 
-  // Override buildResultsSkeleton to store prompts
-  const origBuild = buildResultsSkeleton;
+    const isHidden = responseDiv.classList.contains('result-card__response--hidden');
+    responseDiv.classList.toggle('result-card__response--hidden');
+    btn.textContent = isHidden ? 'Hide response ▾' : 'Show AI response ▸';
+  });
 
   function findPromptIndex(prompt) {
     // Find which prompt group this result belongs to
