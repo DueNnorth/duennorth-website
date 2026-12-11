@@ -1208,6 +1208,18 @@ import Layout from '../layouts/Layout.astro';
       display: block !important;
     }
 
+    /* Hide the full AI text responses — keep card header + status only */
+    .result-card__response {
+      display: none !important;
+    }
+
+    /* Each major section starts on a new page */
+    .nap-section,
+    .website-section {
+      break-before: page;
+      page-break-before: always;
+    }
+
     /* Card styling for print */
     .result-card,
     .nap-card,
@@ -1218,10 +1230,16 @@ import Layout from '../layouts/Layout.astro';
       page-break-inside: avoid;
     }
 
+    /* Tighten AI cards since responses are hidden */
+    .result-card {
+      padding: 0.75rem 1rem !important;
+    }
+
     /* Preserve colors */
     .legend-dot,
     .ps-score-box,
-    .nap-status {
+    .nap-status,
+    .result-card__status-dot {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
