@@ -187,7 +187,7 @@ import Layout from '../layouts/Layout.astro';
     <!-- ==============================
          3. BOTTOM CTA — solid purple
          ============================== -->
-    <section class="section section--purple section--pad-after-mountain cta-bottom">
+    <section class="section section--purple section--pad-after-mountain section--pad-before-treeline cta-bottom">
       <div class="container text-center">
         <h2>Not Sure Where to Start?</h2>
         <p>
@@ -485,6 +485,13 @@ import Layout from '../layouts/Layout.astro';
     display: block;
   }
 
+  .result-card__model {
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--color-gray-400);
+    margin-left: 6px;
+  }
+
   /* Status pill */
   /* Status line with colored dot */
   .result-card__status-line {
@@ -611,10 +618,6 @@ import Layout from '../layouts/Layout.astro';
   /* ==============================
      BOTTOM CTA
      ============================== */
-  .cta-bottom {
-    padding-bottom: 18.22vw;
-  }
-
   .cta-bottom p {
     max-width: 520px;
     margin: 0 auto var(--space-xl);
@@ -890,13 +893,21 @@ import Layout from '../layouts/Layout.astro';
     gemini: 'Gemini',
   };
 
+  const platformModels = {
+    chatgpt: 'GPT-4o Mini',
+    claude: 'Haiku 5.5',
+    gemini: 'Gemini 3.8 Flash',
+  };
+
   function platformBadge(platformId, platformName) {
     const logo = platformLogos[platformId];
     const label = platformLabels[platformId] || escapeHtml(platformName);
+    const model = platformModels[platformId];
+    const modelTag = model ? `<span class="result-card__model">${model}</span>` : '';
     if (logo) {
-      return `<span class="result-card__platform"><img src="${logo}" alt="${label}" class="result-card__platform-logo" /></span>`;
+      return `<span class="result-card__platform"><img src="${logo}" alt="${label}" class="result-card__platform-logo" />${modelTag}</span>`;
     }
-    return `<span class="result-card__platform">${escapeHtml(label)}</span>`;
+    return `<span class="result-card__platform">${escapeHtml(label)}${modelTag}</span>`;
   }
 
   // =============================================
