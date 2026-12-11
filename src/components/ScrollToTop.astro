@@ -1,0 +1,101 @@
+---
+// ScrollToTop.astro — Amber step van scroll-to-top button
+// Appears in bottom-right corner after scrolling down 400px
+---
+
+<button
+  id="scroll-to-top"
+  class="scroll-to-top"
+  aria-label="Scroll to top"
+  title="Back to top"
+>
+  <img
+    src="/step-van-small.png"
+    alt=""
+    class="scroll-to-top__van"
+    width="48"
+    height="32"
+  />
+</button>
+
+<style>
+  .scroll-to-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 900;
+    background: var(--color-cream);
+    border: 2px solid var(--color-gray-200);
+    border-radius: var(--radius-lg);
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1rem);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease,
+                box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: var(--shadow-md);
+  }
+
+  .scroll-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .scroll-to-top:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-amber);
+    transform: translateY(-2px);
+  }
+
+  .scroll-to-top:active {
+    transform: translateY(0);
+  }
+
+  .scroll-to-top__van {
+    display: block;
+    width: 48px;
+    height: auto;
+    /* Van faces left by default — flip it so it "drives" upward-right */
+    transform: scaleX(-1);
+    transition: transform 0.3s ease;
+  }
+
+  .scroll-to-top:hover .scroll-to-top__van {
+    /* Slight bounce on hover */
+    transform: scaleX(-1) translateX(2px);
+  }
+
+  /* Mobile: smaller and tighter to the edge */
+  @media (max-width: 768px) {
+    .scroll-to-top {
+      bottom: 1.25rem;
+      right: 1.25rem;
+      padding: 0.4rem 0.6rem;
+    }
+
+    .scroll-to-top__van {
+      width: 36px;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('scroll-to-top');
+  if (btn) {
+    const THRESHOLD = 400;
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > THRESHOLD) {
+        btn.classList.add('is-visible');
+      } else {
+        btn.classList.remove('is-visible');
+      }
+    }, { passive: true });
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+</script>
