@@ -216,7 +216,7 @@ async function handleScanner(request, env) {
 
     // Schema.org extraction (fetch HTML + parse JSON-LD)
     websiteChecks.push(
-      checkSchema(siteUrl, scanContext)
+      checkSchema(siteUrl, scanContext, env)
         .then((result) => {
           websiteCounters.schema = result;
           return sendEvent("website-result", result);
@@ -832,7 +832,7 @@ async function checkHere(ctx, env) {
 // =============================================
 
 async function checkPageSpeed(url) {
-  const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeedInsights?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE`;
+  const apiUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE`;
 
   const res = await fetch(apiUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
 
@@ -854,7 +854,7 @@ async function checkPageSpeed(url) {
   if (audits["speed-index"]) cwv.si = audits["speed-index"].displayValue;
 
   // Now get desktop scores too
-  const desktopUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeedInsights?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP`;
+  const desktopUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP`;
   let desktopScores = {};
   try {
     const dRes = await fetch(desktopUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
@@ -888,16 +888,32 @@ async function checkPageSpeed(url) {
 // WEBSITE — Schema.org JSON-LD extraction
 // =============================================
 
-async function checkSchema(url, ctx) {
+async function checkSchema(url, ctx, env) {
   let html;
   try {
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": "DND-Scanner/1.0 (schema checker)",
-        Accept: "text/html",
-      },
-      redirect: "follow",
-    });
+    // Check if the URL is on the same domain as this Worker.
+    // Cloudflare Workers can't fetch their own zone (loop protection),
+    // so we use env.ASSETS.fetch() to read static HTML directly.
+    const parsedUrl = new URL(url);
+    const workerHost = "duennorth.com";
+    const isSameOrigin =
+      parsedUrl.hostname === workerHost ||
+      parsedUrl.hostname === `www.${workerHost}`;
+
+    let res;
+    if (isSameOrigin && env?.ASSETS) {
+      // Build a request for just the path — ASSETS serves static files
+      res = await env.ASSETS.fetch(new Request(url, { headers: { Accept: "text/html" } }));
+    } else {
+      res = await fetch(url, {
+        headers: {
+          "User-Agent": "DND-Scanner/1.0 (schema checker)",
+          Accept: "text/html",
+        },
+        redirect: "follow",
+      });
+    }
+
     if (!res.ok) {
       return { check: "schema", status: "error", reason: `Could not fetch website (HTTP ${res.status})` };
     }
