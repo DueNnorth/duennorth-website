@@ -219,7 +219,7 @@ async function queryOpenAI(prompt, env) {
         },
         { role: "user", content: prompt },
       ],
-      max_tokens: 500,
+      max_tokens: 1024,
       temperature: 0.3,
     }),
   });
@@ -238,12 +238,12 @@ async function queryAnthropic(prompt, env) {
     method: "POST",
     headers: {
       "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
+      "anthropic-version": "2026-01-01",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model: "claude-haiku-5-5",
-      max_tokens: 500,
+      max_tokens: 1024,
       system:
         "You are a helpful local business assistant. When asked about businesses in a specific area, provide specific business name recommendations based on your knowledge. Be concise.",
       messages: [{ role: "user", content: prompt }],
@@ -275,7 +275,7 @@ async function queryGemini(prompt, env) {
         },
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          maxOutputTokens: 500,
+          maxOutputTokens: 1024,
           temperature: 0.3,
         },
       }),
