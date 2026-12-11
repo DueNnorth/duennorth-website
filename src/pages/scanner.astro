@@ -171,15 +171,6 @@ import Layout from '../layouts/Layout.astro';
             <p class="summary-text" id="summary-text"></p>
           </div>
 
-          <!-- CTA -->
-          <div class="results-cta" id="results-cta" hidden>
-            <h3>Want Help Improving Your AI Visibility?</h3>
-            <p>
-              We can optimize your online presence so AI assistants recommend
-              your business by name. Book a free consultation to get started.
-            </p>
-            <a href="/contact" class="btn btn--primary">Book a Free Consultation</a>
-          </div>
 
         </div>
 
@@ -616,30 +607,6 @@ import Layout from '../layouts/Layout.astro';
     margin: 0 auto;
   }
 
-  /* ==============================
-     RESULTS CTA
-     ============================== */
-  .results-cta {
-    margin-top: var(--space-2xl);
-    text-align: center;
-    background: var(--color-green);
-    color: var(--color-white);
-    padding: var(--space-2xl) var(--space-xl);
-    border-radius: var(--radius-lg);
-  }
-
-  .results-cta h3 {
-    color: var(--color-white);
-    font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
-    margin-bottom: var(--space-sm);
-  }
-
-  .results-cta p {
-    color: var(--color-gray-200);
-    max-width: 480px;
-    margin: 0 auto var(--space-lg);
-  }
 
   /* ==============================
      BOTTOM CTA
@@ -743,7 +710,6 @@ import Layout from '../layouts/Layout.astro';
   const resultsWrap = document.getElementById('scanner-results');
   const resultsGrid = document.getElementById('results-grid');
   const resultsSummary = document.getElementById('results-summary');
-  const resultsCta = document.getElementById('results-cta');
   const scanBtn = document.getElementById('scan-btn');
   const scanAgainBtn = document.getElementById('scan-again-btn');
   const businessTypeSelect = document.getElementById('business-type');
@@ -809,7 +775,6 @@ import Layout from '../layouts/Layout.astro';
     formWrap.hidden = false;
     resultsGrid.innerHTML = '';
     resultsSummary.hidden = true;
-    resultsCta.hidden = true;
     window.scrollTo({ top: formWrap.offsetTop - 120, behavior: 'smooth' });
   });
 
@@ -836,7 +801,6 @@ import Layout from '../layouts/Layout.astro';
     formWrap.hidden = true;
     resultsWrap.hidden = false;
     resultsSummary.hidden = true;
-    resultsCta.hidden = true;
     document.getElementById('results-business-name').textContent = `${businessName} — ${city}`;
 
     buildResultsSkeleton(prompts);
@@ -1110,7 +1074,6 @@ import Layout from '../layouts/Layout.astro';
     }
 
     resultsSummary.hidden = false;
-    resultsCta.hidden = false;
   }
 
   // =============================================
