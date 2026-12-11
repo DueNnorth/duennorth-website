@@ -211,6 +211,22 @@ import Layout from '../layouts/Layout.astro';
             </div>
           </div>
 
+          <!-- =============================================
+               WEBSITE HEALTH (Module 3)
+               ============================================= -->
+          <div class="website-section" id="website-section" hidden>
+            <h3 class="website-section__title">Website Technical Health</h3>
+            <p class="website-section__desc">Performance scores and structured data analysis for your website.</p>
+
+            <div class="website-grid" id="website-grid">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Website Summary (shown after all website checks complete) -->
+            <div class="website-summary" id="website-summary" hidden>
+              <p class="website-summary__text" id="website-summary-text"></p>
+            </div>
+          </div>
 
         </div>
 
@@ -788,6 +804,235 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* ==============================
+     WEBSITE HEALTH (Module 3)
+     ============================== */
+  .website-section {
+    margin-top: var(--space-2xl);
+  }
+  .website-section__title {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    color: var(--color-gray-900);
+    margin: 0 0 var(--space-xs);
+  }
+  .website-section__desc {
+    color: var(--color-gray-500);
+    margin: 0 0 var(--space-lg);
+    font-size: 0.92rem;
+  }
+  .website-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  /* PageSpeed card */
+  .ps-card {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .ps-card--loading {
+    opacity: 0.6;
+  }
+  .ps-card__title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    color: var(--color-gray-900);
+    margin: 0 0 var(--space-md);
+  }
+  .ps-scores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+  .ps-score {
+    text-align: center;
+  }
+  .ps-score__value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 auto var(--space-xs);
+    border: 3px solid;
+  }
+  .ps-score__value--good {
+    color: var(--color-green);
+    border-color: var(--color-green);
+    background: rgba(22, 163, 74, 0.06);
+  }
+  .ps-score__value--ok {
+    color: #f59e0b;
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.06);
+  }
+  .ps-score__value--poor {
+    color: #ef4444;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.06);
+  }
+  .ps-score__label {
+    font-size: 0.72rem;
+    color: var(--color-gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .ps-cwv {
+    border-top: 1px solid var(--color-gray-100);
+    padding-top: var(--space-sm);
+  }
+  .ps-cwv__title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 var(--space-xs);
+  }
+  .ps-cwv__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .ps-cwv__item {
+    font-size: 0.82rem;
+    color: var(--color-gray-600);
+  }
+  .ps-cwv__item strong {
+    color: var(--color-gray-800);
+  }
+  .ps-device-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 var(--space-xs);
+  }
+
+  /* Schema card */
+  .schema-card {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .schema-card--loading {
+    opacity: 0.6;
+  }
+  .schema-card__title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    color: var(--color-gray-900);
+    margin: 0 0 var(--space-md);
+  }
+  .schema-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+  .schema-status__icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .schema-status__icon--found {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--color-green);
+  }
+  .schema-status__icon--missing {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+  }
+  .schema-status__icon--partial {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+  }
+  .schema-status__text {
+    font-size: 0.9rem;
+    color: var(--color-gray-700);
+  }
+  .schema-fields {
+    margin-bottom: var(--space-md);
+  }
+  .schema-fields__title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 var(--space-xs);
+  }
+  .schema-fields__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .schema-field {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+  }
+  .schema-field--found {
+    background: rgba(22, 163, 74, 0.08);
+    color: var(--color-green);
+  }
+  .schema-field--missing {
+    background: rgba(239, 68, 68, 0.08);
+    color: #ef4444;
+  }
+  .schema-insight {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-gray-100);
+  }
+  .schema-insight__comment {
+    font-size: 0.82rem;
+    color: var(--color-gray-600);
+    margin: 0 0 var(--space-xs);
+    line-height: 1.45;
+  }
+  .schema-insight__action {
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
+    margin: 0;
+    line-height: 1.4;
+  }
+  .schema-insight__action strong {
+    color: var(--color-gray-700);
+  }
+
+  .website-summary {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+  .website-summary__text {
+    color: var(--color-gray-500);
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* ==============================
      BOTTOM CTA
      ============================== */
   .cta-bottom p {
@@ -808,6 +1053,8 @@ import Layout from '../layouts/Layout.astro';
     .results-header { flex-direction: column; }
     .results-legend { gap: var(--space-md); }
     .nap-grid { grid-template-columns: 1fr; }
+    .website-grid { grid-template-columns: 1fr; }
+    .ps-scores { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 
@@ -982,6 +1229,7 @@ import Layout from '../layouts/Layout.astro';
 
     buildResultsSkeleton(prompts);
     buildNapSkeleton();
+    buildWebsiteSkeleton(website);
     window.scrollTo({ top: resultsWrap.offsetTop - 120, behavior: 'smooth' });
 
     // SSE scan
@@ -1041,6 +1289,10 @@ import Layout from '../layouts/Layout.astro';
             updateNapCard(parsed);
           } else if (eventType === 'nap-error') {
             updateNapCardError(parsed);
+          } else if (eventType === 'website-result') {
+            updateWebsiteCard(parsed);
+          } else if (eventType === 'website-error') {
+            updateWebsiteCardError(parsed);
           } else if (eventType === 'done') {
             showSummary(mentionedCount, totalChecks, parsed);
           }
@@ -1283,6 +1535,40 @@ import Layout from '../layouts/Layout.astro';
 
       napSummaryEl.hidden = false;
     }
+
+    // Show website summary if website checks were run
+    if (doneData && doneData.websiteChecked) {
+      const wsSummaryEl = document.getElementById('website-summary');
+      const wsSummaryText = document.getElementById('website-summary-text');
+
+      const ps = doneData.pagespeed;
+      const sc = doneData.schema;
+      const parts = [];
+
+      if (ps && ps.status === 'ok') {
+        const avg = Math.round((ps.mobile.performance + ps.mobile.accessibility + ps.mobile.bestPractices + ps.mobile.seo) / 4);
+        if (avg >= 90) parts.push('Your site performs well on mobile');
+        else if (avg >= 70) parts.push('Your site has decent performance but could improve');
+        else parts.push('Your site has performance issues that may affect rankings');
+      }
+
+      if (sc) {
+        if (sc.status === 'found') {
+          const pct = Math.round((sc.fieldsFound.length / sc.totalFields) * 100);
+          if (pct >= 80) parts.push('your schema markup is thorough');
+          else parts.push('your schema markup needs more fields');
+        } else if (sc.status === 'missing') {
+          parts.push('adding schema markup would significantly help search engines and AI models find your business');
+        } else if (sc.status === 'no_business') {
+          parts.push('adding LocalBusiness schema would help search engines understand your business');
+        }
+      }
+
+      if (parts.length > 0) {
+        wsSummaryText.textContent = parts.join(', and ') + '.';
+        wsSummaryEl.hidden = false;
+      }
+    }
   }
 
   // =============================================
@@ -1437,6 +1723,336 @@ import Layout from '../layouts/Layout.astro';
       </div>
       <p style="font-size:0.82rem;color:var(--color-gray-500);margin:0;">We couldn't reach this platform right now. Try scanning again later.</p>
     `;
+  }
+
+  // =============================================
+  // WEBSITE HEALTH — SKELETON + UPDATE
+  // =============================================
+
+  function buildWebsiteSkeleton(websiteUrl) {
+    const section = document.getElementById('website-section');
+    const grid = document.getElementById('website-grid');
+    const summary = document.getElementById('website-summary');
+
+    if (!websiteUrl) {
+      section.hidden = true;
+      return;
+    }
+
+    section.hidden = false;
+    summary.hidden = true;
+    grid.innerHTML = '';
+
+    // PageSpeed card — loading state
+    const psCard = document.createElement('div');
+    psCard.id = 'website-pagespeed';
+    psCard.className = 'ps-card ps-card--loading';
+    psCard.innerHTML = `
+      <h4 class="ps-card__title">PageSpeed Insights</h4>
+      <div class="ps-scores">
+        ${['Perf', 'A11y', 'Best P.', 'SEO'].map(label => `
+          <div class="ps-score">
+            <div class="ps-score__value" style="color:var(--color-gray-300);border-color:var(--color-gray-200);background:var(--color-gray-50);">—</div>
+            <span class="ps-score__label">${label}</span>
+          </div>
+        `).join('')}
+      </div>
+      <p style="font-size:0.82rem;color:var(--color-gray-400);margin:0;text-align:center;">Analyzing…</p>
+    `;
+    grid.appendChild(psCard);
+
+    // Schema card — loading state
+    const schemaCard = document.createElement('div');
+    schemaCard.id = 'website-schema';
+    schemaCard.className = 'schema-card schema-card--loading';
+    schemaCard.innerHTML = `
+      <h4 class="schema-card__title">Schema.org Markup</h4>
+      <div class="schema-status">
+        <span class="schema-status__icon" style="background:var(--color-gray-50);color:var(--color-gray-300);">?</span>
+        <span class="schema-status__text" style="color:var(--color-gray-400);">Checking for structured data…</span>
+      </div>
+    `;
+    grid.appendChild(schemaCard);
+  }
+
+  function scoreClass(val) {
+    if (val >= 90) return 'good';
+    if (val >= 50) return 'ok';
+    return 'poor';
+  }
+
+  function updateWebsiteCard(data) {
+    if (data.check === 'pagespeed') {
+      updatePageSpeedCard(data);
+    } else if (data.check === 'schema') {
+      updateSchemaCard(data);
+    }
+  }
+
+  function updatePageSpeedCard(data) {
+    const card = document.getElementById('website-pagespeed');
+    if (!card) return;
+
+    card.className = 'ps-card';
+
+    if (data.status !== 'ok') {
+      card.innerHTML = `
+        <h4 class="ps-card__title">PageSpeed Insights</h4>
+        <div class="schema-status">
+          <span class="schema-status__icon schema-status__icon--missing">✕</span>
+          <span class="schema-status__text">Could not analyze page speed.</span>
+        </div>
+        <div class="schema-insight">
+          <p class="schema-insight__comment">The PageSpeed API couldn't reach your website. Make sure the URL is correct and the site is publicly accessible.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const m = data.mobile;
+    const d = data.desktop;
+    const cwv = data.coreWebVitals || {};
+
+    let html = `<h4 class="ps-card__title">PageSpeed Insights</h4>`;
+
+    // Mobile scores
+    html += `<p class="ps-device-label">Mobile</p>`;
+    html += `<div class="ps-scores">`;
+    html += scoreCircle(m.performance, 'Perf');
+    html += scoreCircle(m.accessibility, 'A11y');
+    html += scoreCircle(m.bestPractices, 'Best P.');
+    html += scoreCircle(m.seo, 'SEO');
+    html += `</div>`;
+
+    // Desktop scores (if available)
+    if (d && d.performance !== undefined) {
+      html += `<p class="ps-device-label">Desktop</p>`;
+      html += `<div class="ps-scores">`;
+      html += scoreCircle(d.performance, 'Perf');
+      html += scoreCircle(d.accessibility, 'A11y');
+      html += scoreCircle(d.bestPractices, 'Best P.');
+      html += scoreCircle(d.seo, 'SEO');
+      html += `</div>`;
+    }
+
+    // Core Web Vitals
+    const cwvItems = [];
+    if (cwv.lcp) cwvItems.push(`<li class="ps-cwv__item"><strong>LCP:</strong> ${escapeHtml(cwv.lcp)}</li>`);
+    if (cwv.fcp) cwvItems.push(`<li class="ps-cwv__item"><strong>FCP:</strong> ${escapeHtml(cwv.fcp)}</li>`);
+    if (cwv.tbt) cwvItems.push(`<li class="ps-cwv__item"><strong>TBT:</strong> ${escapeHtml(cwv.tbt)}</li>`);
+    if (cwv.cls) cwvItems.push(`<li class="ps-cwv__item"><strong>CLS:</strong> ${escapeHtml(cwv.cls)}</li>`);
+    if (cwv.si) cwvItems.push(`<li class="ps-cwv__item"><strong>SI:</strong> ${escapeHtml(cwv.si)}</li>`);
+
+    if (cwvItems.length > 0) {
+      html += `
+        <div class="ps-cwv">
+          <p class="ps-cwv__title">Core Web Vitals</p>
+          <ul class="ps-cwv__list">${cwvItems.join('')}</ul>
+        </div>
+      `;
+    }
+
+    // Insight
+    const avgMobile = Math.round((m.performance + m.accessibility + m.bestPractices + m.seo) / 4);
+    let comment, action;
+    if (avgMobile >= 90) {
+      comment = 'Your website scores well across all categories. This gives search engines and users a great experience.';
+      action = 'Keep monitoring scores as you add new content or features.';
+    } else if (avgMobile >= 70) {
+      comment = 'Your website has decent scores but there\'s room for improvement, especially on mobile.';
+      action = 'Focus on the lowest-scoring category first for the biggest impact.';
+    } else {
+      comment = 'Your website has performance issues that may be hurting your search rankings and user experience.';
+      action = 'A website audit can identify specific fixes to boost these scores.';
+    }
+
+    html += `
+      <div class="schema-insight">
+        <p class="schema-insight__comment">${comment}</p>
+        <p class="schema-insight__action"><strong>Next step:</strong> ${action}</p>
+      </div>
+    `;
+
+    card.innerHTML = html;
+  }
+
+  function scoreCircle(val, label) {
+    const cls = scoreClass(val);
+    return `
+      <div class="ps-score">
+        <div class="ps-score__value ps-score__value--${cls}">${val}</div>
+        <span class="ps-score__label">${escapeHtml(label)}</span>
+      </div>
+    `;
+  }
+
+  function updateSchemaCard(data) {
+    const card = document.getElementById('website-schema');
+    if (!card) return;
+
+    card.className = 'schema-card';
+
+    if (data.status === 'error') {
+      card.innerHTML = `
+        <h4 class="schema-card__title">Schema.org Markup</h4>
+        <div class="schema-status">
+          <span class="schema-status__icon schema-status__icon--missing">✕</span>
+          <span class="schema-status__text">Could not check schema markup.</span>
+        </div>
+        <div class="schema-insight">
+          <p class="schema-insight__comment">${escapeHtml(data.reason || 'We couldn\'t reach your website to check for structured data.')}</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Verify the URL is correct and your site is publicly accessible.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (data.status === 'missing') {
+      card.innerHTML = `
+        <h4 class="schema-card__title">Schema.org Markup</h4>
+        <div class="schema-status">
+          <span class="schema-status__icon schema-status__icon--missing">✕</span>
+          <span class="schema-status__text">No structured data found</span>
+        </div>
+        <div class="schema-insight">
+          <p class="schema-insight__comment">Your website doesn't have Schema.org JSON-LD markup. This structured data helps search engines and AI models understand your business information — name, address, hours, services, and more.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Add LocalBusiness JSON-LD schema to your homepage. This is one of the most impactful SEO improvements for local businesses.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (data.status === 'no_business') {
+      card.innerHTML = `
+        <h4 class="schema-card__title">Schema.org Markup</h4>
+        <div class="schema-status">
+          <span class="schema-status__icon schema-status__icon--partial">!</span>
+          <span class="schema-status__text">Schema found, but no business data</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--color-gray-600);margin:0 0 var(--space-sm);">
+          Found schema types: ${(data.typesFound || []).map(t => `<span class="schema-field schema-field--found">${escapeHtml(t)}</span>`).join(' ')}
+        </p>
+        <div class="schema-insight">
+          <p class="schema-insight__comment">Your site has some structured data, but it's missing a LocalBusiness (or similar) schema. Without it, search engines can't reliably extract your business details like name, address, phone, and hours.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Add a LocalBusiness JSON-LD block alongside your existing schema.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // status === 'found'
+    let html = `<h4 class="schema-card__title">Schema.org Markup</h4>`;
+
+    // Status line
+    const completeness = Math.round((data.fieldsFound.length / data.totalFields) * 100);
+    let iconCls, statusText;
+    if (completeness >= 80) {
+      iconCls = 'found';
+      statusText = `${escapeHtml(data.type)} schema found — ${completeness}% complete`;
+    } else if (completeness >= 50) {
+      iconCls = 'partial';
+      statusText = `${escapeHtml(data.type)} schema found — ${completeness}% complete`;
+    } else {
+      iconCls = 'partial';
+      statusText = `${escapeHtml(data.type)} schema found — only ${completeness}% complete`;
+    }
+
+    html += `
+      <div class="schema-status">
+        <span class="schema-status__icon schema-status__icon--${iconCls}">${iconCls === 'found' ? '✓' : '!'}</span>
+        <span class="schema-status__text">${statusText}</span>
+      </div>
+    `;
+
+    // Fields found
+    if (data.fieldsFound.length > 0) {
+      html += `
+        <div class="schema-fields">
+          <p class="schema-fields__title">Fields present</p>
+          <div class="schema-fields__list">
+            ${data.fieldsFound.map(f => `<span class="schema-field schema-field--found">✓ ${escapeHtml(f)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Fields missing
+    if (data.fieldsMissing.length > 0) {
+      html += `
+        <div class="schema-fields">
+          <p class="schema-fields__title">Recommended fields missing</p>
+          <div class="schema-fields__list">
+            ${data.fieldsMissing.map(f => `<span class="schema-field schema-field--missing">✕ ${escapeHtml(f)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // NAP cross-reference
+    if (data.napMatch === 'mismatch') {
+      html += `
+        <div class="schema-insight">
+          <p class="schema-insight__comment" style="color:#b45309;">Your schema markup contains business info that doesn't match what you entered. Inconsistent NAP data across your website and directory listings can hurt your local search rankings.</p>
+          <p class="schema-insight__action"><strong>Next step:</strong> Update your website's schema markup to match your current business information.</p>
+        </div>
+      `;
+    } else if (data.napMatch === 'match') {
+      html += `
+        <div class="schema-insight">
+          <p class="schema-insight__comment">Your schema markup matches the business information you entered — that's great for consistency.</p>
+          ${data.fieldsMissing.length > 0
+            ? `<p class="schema-insight__action"><strong>Next step:</strong> Add the missing fields (${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', …' : ''}) for even better search engine and AI visibility.</p>`
+            : `<p class="schema-insight__action"><strong>Next step:</strong> Your schema is comprehensive. Keep it updated as your business evolves.</p>`
+          }
+        </div>
+      `;
+    } else {
+      // No NAP comparison possible
+      html += `
+        <div class="schema-insight">
+          ${data.fieldsMissing.length > 0
+            ? `<p class="schema-insight__comment">Your schema covers the basics but is missing some recommended fields.</p><p class="schema-insight__action"><strong>Next step:</strong> Add ${data.fieldsMissing.slice(0, 3).join(', ')}${data.fieldsMissing.length > 3 ? ', and more' : ''} to improve how search engines and AI models understand your business.</p>`
+            : `<p class="schema-insight__comment">Your schema markup is thorough — nice work.</p><p class="schema-insight__action"><strong>Next step:</strong> Keep your schema updated as your business information changes.</p>`
+          }
+        </div>
+      `;
+    }
+
+    card.innerHTML = html;
+  }
+
+  function updateWebsiteCardError(data) {
+    if (data.check === 'pagespeed') {
+      const card = document.getElementById('website-pagespeed');
+      if (card) {
+        card.className = 'ps-card';
+        card.innerHTML = `
+          <h4 class="ps-card__title">PageSpeed Insights</h4>
+          <div class="schema-status">
+            <span class="schema-status__icon schema-status__icon--missing">✕</span>
+            <span class="schema-status__text">Could not analyze page speed</span>
+          </div>
+          <div class="schema-insight">
+            <p class="schema-insight__comment">${escapeHtml(data.reason || 'The PageSpeed API didn\'t respond. Try scanning again later.')}</p>
+          </div>
+        `;
+      }
+    } else if (data.check === 'schema') {
+      const card = document.getElementById('website-schema');
+      if (card) {
+        card.className = 'schema-card';
+        card.innerHTML = `
+          <h4 class="schema-card__title">Schema.org Markup</h4>
+          <div class="schema-status">
+            <span class="schema-status__icon schema-status__icon--missing">✕</span>
+            <span class="schema-status__text">Could not check schema</span>
+          </div>
+          <div class="schema-insight">
+            <p class="schema-insight__comment">${escapeHtml(data.reason || 'We couldn\'t reach your website to check for structured data.')}</p>
+          </div>
+        `;
+      }
+    }
   }
 
   // =============================================

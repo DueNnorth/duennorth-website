@@ -193,8 +193,43 @@ async function handleScanner(request, env) {
       })
   );
 
-  // Wait for all AI + NAP, then close stream
-  Promise.allSettled([...allCalls, ...napChecks])
+  // Website technical checks — only if URL provided
+  const websiteChecks = [];
+  const websiteCounters = { pagespeed: null, schema: null };
+
+  if (website) {
+    // Normalize URL — ensure it has a protocol
+    const siteUrl = website.startsWith("http") ? website : `https://${website}`;
+
+    // Google PageSpeed Insights (free, no key needed)
+    websiteChecks.push(
+      checkPageSpeed(siteUrl)
+        .then((result) => {
+          websiteCounters.pagespeed = result;
+          return sendEvent("website-result", result);
+        })
+        .catch((err) => {
+          websiteCounters.pagespeed = { check: "pagespeed", status: "error" };
+          return sendEvent("website-error", { check: "pagespeed", reason: err.message || "PageSpeed check failed" });
+        })
+    );
+
+    // Schema.org extraction (fetch HTML + parse JSON-LD)
+    websiteChecks.push(
+      checkSchema(siteUrl, scanContext)
+        .then((result) => {
+          websiteCounters.schema = result;
+          return sendEvent("website-result", result);
+        })
+        .catch((err) => {
+          websiteCounters.schema = { check: "schema", status: "error" };
+          return sendEvent("website-error", { check: "schema", reason: err.message || "Schema check failed" });
+        })
+    );
+  }
+
+  // Wait for all AI + NAP + Website, then close stream
+  Promise.allSettled([...allCalls, ...napChecks, ...websiteChecks])
     .then(() => sendEvent("done", {
       total: allCalls.length,
       napTotal: napCounters.total,
@@ -202,6 +237,9 @@ async function handleScanner(request, env) {
       napMismatches: napCounters.mismatches,
       napNotFound: napCounters.notFound,
       napErrors: napCounters.errors,
+      websiteChecked: !!website,
+      pagespeed: websiteCounters.pagespeed,
+      schema: websiteCounters.schema,
     }))
     .then(() => writer.close())
     .catch(() => writer.close());
@@ -786,6 +824,235 @@ async function checkHere(ctx, env) {
     found,
     expected,
     mismatches: result.mismatches,
+  };
+}
+
+// =============================================
+// WEBSITE — PageSpeed Insights (free, no key)
+// =============================================
+
+async function checkPageSpeed(url) {
+  const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeedInsights?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE`;
+
+  const res = await fetch(apiUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`PageSpeed API returned ${res.status}: ${text.slice(0, 200)}`);
+  }
+
+  const data = await res.json();
+  const cats = data.lighthouseResult?.categories || {};
+  const audits = data.lighthouseResult?.audits || {};
+
+  // Extract Core Web Vitals
+  const cwv = {};
+  if (audits["largest-contentful-paint"]) cwv.lcp = audits["largest-contentful-paint"].displayValue;
+  if (audits["cumulative-layout-shift"]) cwv.cls = audits["cumulative-layout-shift"].displayValue;
+  if (audits["total-blocking-time"]) cwv.tbt = audits["total-blocking-time"].displayValue;
+  if (audits["first-contentful-paint"]) cwv.fcp = audits["first-contentful-paint"].displayValue;
+  if (audits["speed-index"]) cwv.si = audits["speed-index"].displayValue;
+
+  // Now get desktop scores too
+  const desktopUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeedInsights?url=${encodeURIComponent(url)}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP`;
+  let desktopScores = {};
+  try {
+    const dRes = await fetch(desktopUrl, { headers: { "User-Agent": "DND-Scanner/1.0" } });
+    if (dRes.ok) {
+      const dData = await dRes.json();
+      const dCats = dData.lighthouseResult?.categories || {};
+      desktopScores = {
+        performance: Math.round((dCats.performance?.score || 0) * 100),
+        accessibility: Math.round((dCats.accessibility?.score || 0) * 100),
+        bestPractices: Math.round((dCats["best-practices"]?.score || 0) * 100),
+        seo: Math.round((dCats.seo?.score || 0) * 100),
+      };
+    }
+  } catch { /* desktop scores are supplementary — don't fail the whole check */ }
+
+  return {
+    check: "pagespeed",
+    status: "ok",
+    mobile: {
+      performance: Math.round((cats.performance?.score || 0) * 100),
+      accessibility: Math.round((cats.accessibility?.score || 0) * 100),
+      bestPractices: Math.round((cats["best-practices"]?.score || 0) * 100),
+      seo: Math.round((cats.seo?.score || 0) * 100),
+    },
+    desktop: desktopScores,
+    coreWebVitals: cwv,
+  };
+}
+
+// =============================================
+// WEBSITE — Schema.org JSON-LD extraction
+// =============================================
+
+async function checkSchema(url, ctx) {
+  let html;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "DND-Scanner/1.0 (schema checker)",
+        Accept: "text/html",
+      },
+      redirect: "follow",
+    });
+    if (!res.ok) {
+      return { check: "schema", status: "error", reason: `Could not fetch website (HTTP ${res.status})` };
+    }
+    html = await res.text();
+  } catch (err) {
+    return { check: "schema", status: "error", reason: `Could not reach website: ${err.message}` };
+  }
+
+  // Extract all JSON-LD blocks
+  const jsonLdBlocks = [];
+  const regex = /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = regex.exec(html)) !== null) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      // Handle @graph arrays
+      if (parsed["@graph"] && Array.isArray(parsed["@graph"])) {
+        jsonLdBlocks.push(...parsed["@graph"]);
+      } else if (Array.isArray(parsed)) {
+        jsonLdBlocks.push(...parsed);
+      } else {
+        jsonLdBlocks.push(parsed);
+      }
+    } catch { /* skip invalid JSON-LD */ }
+  }
+
+  if (jsonLdBlocks.length === 0) {
+    return {
+      check: "schema",
+      status: "missing",
+      reason: "No JSON-LD structured data found on this page.",
+      fieldsFound: [],
+      fieldsMissing: [],
+    };
+  }
+
+  // Look for LocalBusiness or any subtype
+  const localBusinessTypes = [
+    "LocalBusiness", "ProfessionalService", "Plumber", "Electrician",
+    "PestControlService", "Dentist", "Restaurant", "AutoRepair",
+    "HVACBusiness", "RoofingContractor", "LandscapingBusiness",
+    "HousePainter", "Locksmith", "MovingCompany", "RealEstateAgent",
+    "VeterinaryCare", "AnimalShelter", "BarberShop", "BeautySalon",
+    "DayCare", "FinancialService", "InsuranceAgency", "LegalService",
+    "MedicalBusiness", "Store", "FoodEstablishment",
+  ];
+
+  let businessSchema = null;
+  for (const block of jsonLdBlocks) {
+    const type = block["@type"];
+    if (!type) continue;
+    const types = Array.isArray(type) ? type : [type];
+    if (types.some((t) => localBusinessTypes.includes(t))) {
+      businessSchema = block;
+      break;
+    }
+  }
+
+  // Check for Organization as fallback
+  if (!businessSchema) {
+    for (const block of jsonLdBlocks) {
+      const type = block["@type"];
+      if (!type) continue;
+      const types = Array.isArray(type) ? type : [type];
+      if (types.includes("Organization") || types.includes("Corporation")) {
+        businessSchema = block;
+        break;
+      }
+    }
+  }
+
+  if (!businessSchema) {
+    // There's JSON-LD but no business schema
+    const otherTypes = jsonLdBlocks.map((b) => b["@type"]).filter(Boolean);
+    return {
+      check: "schema",
+      status: "no_business",
+      reason: "JSON-LD found, but no LocalBusiness or Organization schema.",
+      typesFound: otherTypes.flat(),
+      fieldsFound: [],
+      fieldsMissing: [],
+    };
+  }
+
+  // Analyze the business schema for completeness
+  const recommendedFields = [
+    { key: "name", label: "Business Name" },
+    { key: "@type", label: "Schema Type" },
+    { key: "url", label: "Website URL" },
+    { key: "telephone", label: "Phone Number" },
+    { key: "address", label: "Address" },
+    { key: "openingHoursSpecification", label: "Business Hours" },
+    { key: "image", label: "Image" },
+    { key: "description", label: "Description" },
+    { key: "priceRange", label: "Price Range" },
+    { key: "sameAs", label: "Social/Directory Links" },
+    { key: "geo", label: "Geo Coordinates" },
+    { key: "areaServed", label: "Service Area" },
+    { key: "aggregateRating", label: "Aggregate Rating" },
+  ];
+
+  const fieldsFound = [];
+  const fieldsMissing = [];
+  const fieldValues = {};
+
+  for (const field of recommendedFields) {
+    const val = businessSchema[field.key];
+    if (val !== undefined && val !== null && val !== "") {
+      fieldsFound.push(field.label);
+      // Store simplified values for display
+      if (field.key === "name") fieldValues.name = String(val);
+      if (field.key === "@type") fieldValues.type = Array.isArray(val) ? val.join(", ") : String(val);
+      if (field.key === "telephone") fieldValues.phone = String(val);
+      if (field.key === "url") fieldValues.url = String(val);
+      if (field.key === "address") {
+        if (typeof val === "object") {
+          fieldValues.address = [val.streetAddress, val.addressLocality, val.addressRegion, val.postalCode].filter(Boolean).join(", ");
+        } else {
+          fieldValues.address = String(val);
+        }
+      }
+      if (field.key === "description") fieldValues.description = String(val).slice(0, 150);
+      if (field.key === "sameAs") fieldValues.sameAsCount = Array.isArray(val) ? val.length : 1;
+    } else {
+      fieldsMissing.push(field.label);
+    }
+  }
+
+  // Check if schema NAP matches user-entered NAP
+  let napMatch = null;
+  if (fieldValues.name || fieldValues.phone) {
+    const mismatches = [];
+    if (fieldValues.name && !napNameMatch(fieldValues.name, ctx.businessName)) {
+      mismatches.push("name");
+    }
+    if (fieldValues.phone && normalizePhone(fieldValues.phone) !== normalizePhone(ctx.phone)) {
+      mismatches.push("phone");
+    }
+    if (fieldValues.address && ctx.address) {
+      if (normalizeAddress(fieldValues.address) !== normalizeAddress(`${ctx.address}, ${ctx.city}`)) {
+        mismatches.push("address");
+      }
+    }
+    napMatch = mismatches.length === 0 ? "match" : "mismatch";
+  }
+
+  return {
+    check: "schema",
+    status: "found",
+    type: fieldValues.type || businessSchema["@type"],
+    fieldsFound,
+    fieldsMissing,
+    fieldValues,
+    totalFields: recommendedFields.length,
+    napMatch,
   };
 }
 
