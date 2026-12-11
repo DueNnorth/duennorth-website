@@ -256,7 +256,10 @@ async function queryAnthropic(prompt, env) {
   }
 
   const data = await res.json();
-  return data.content?.[0]?.text || "";
+  // Haiku 5.5 uses adaptive thinking — content[0] may be a thinking block,
+  // so find the first text block instead of assuming index 0
+  const textBlock = data.content?.find((b) => b.type === "text");
+  return textBlock?.text || "";
 }
 
 async function queryGemini(prompt, env) {
