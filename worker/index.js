@@ -238,7 +238,7 @@ async function queryAnthropic(prompt, env) {
     method: "POST",
     headers: {
       "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2026-01-01",
+      "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
