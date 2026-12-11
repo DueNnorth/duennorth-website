@@ -125,6 +125,10 @@ import Layout from '../layouts/Layout.astro';
               </div>
             </div>
 
+            <!-- Turnstile bot protection (invisible) -->
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGrXzUXxCmU6q2Ks" data-callback="onTurnstileSuccess" data-theme="light"></div>
+            <input type="hidden" id="cf-turnstile-response" name="cf-turnstile-response" />
+
             <button type="submit" class="btn btn--primary btn--full" id="scan-btn">
               Scan My Business
             </button>
@@ -1066,6 +1070,15 @@ import Layout from '../layouts/Layout.astro';
   }
 </style>
 
+<!-- Cloudflare Turnstile API -->
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script is:inline>
+  // Turnstile callback — store token in hidden field
+  function onTurnstileSuccess(token) {
+    document.getElementById('cf-turnstile-response').value = token;
+  }
+</script>
+
 <script>
   // =============================================
   // PROMPT TEMPLATES — keyed by business type
@@ -1206,6 +1219,11 @@ import Layout from '../layouts/Layout.astro';
     formWrap.hidden = false;
     resultsGrid.innerHTML = '';
     resultsSummary.hidden = true;
+    // Reset Turnstile widget for a fresh token
+    if (window.turnstile) {
+      turnstile.reset();
+      document.getElementById('cf-turnstile-response').value = '';
+    }
     window.scrollTo({ top: formWrap.offsetTop - 120, behavior: 'smooth' });
   });
 
@@ -1229,6 +1247,13 @@ import Layout from '../layouts/Layout.astro';
 
     if (prompts.length === 0) return;
 
+    // Get Turnstile token
+    const turnstileToken = document.getElementById('cf-turnstile-response').value;
+    if (!turnstileToken) {
+      alert('Please wait a moment for the security check to complete, then try again.');
+      return;
+    }
+
     // Switch to results view
     formWrap.hidden = true;
     resultsWrap.hidden = false;
@@ -1245,7 +1270,7 @@ import Layout from '../layouts/Layout.astro';
       const response = await fetch('/api/scanner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ businessName, businessType, address, city, phone, website, prompts }),
+        body: JSON.stringify({ businessName, businessType, address, city, phone, website, prompts, turnstileToken }),
       });
 
       if (!response.ok) {

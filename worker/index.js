@@ -2,6 +2,23 @@
 // Handles API routes. Static assets are served automatically
 // for all non-/api/* paths via the assets config in wrangler.json.
 
+// Daily scan cap — in-memory counter (resets when isolate recycles or day changes)
+// Set DAILY_SCAN_CAP env var to override (default: 100)
+let scanCounter = { date: '', count: 0 };
+
+function checkDailyScanCap(env) {
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  if (scanCounter.date !== today) {
+    scanCounter = { date: today, count: 0 };
+  }
+  const cap = parseInt(env.DAILY_SCAN_CAP, 10) || 100;
+  if (scanCounter.count >= cap) {
+    return false;
+  }
+  scanCounter.count++;
+  return true;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -40,7 +57,43 @@ async function handleScanner(request, env) {
     return jsonResponse({ error: "Invalid JSON body." }, 400);
   }
 
-  const { businessName, businessType, address, city, phone, website, prompts } = body;
+  const { businessName, businessType, address, city, phone, website, prompts, turnstileToken } = body;
+
+  // Validate Turnstile bot protection
+  if (!turnstileToken) {
+    return jsonResponse({ error: "Security check failed. Please refresh the page and try again." }, 403);
+  }
+
+  if (env.TURNSTILE_SECRET_KEY) {
+    try {
+      const tsForm = new FormData();
+      tsForm.append('secret', env.TURNSTILE_SECRET_KEY);
+      tsForm.append('response', turnstileToken);
+      tsForm.append('remoteip', request.headers.get('CF-Connecting-IP') || '');
+
+      const tsResult = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        body: tsForm,
+      });
+      const tsData = await tsResult.json();
+
+      if (!tsData.success) {
+        return jsonResponse({ error: "Security check failed. Please refresh the page and try again." }, 403);
+      }
+    } catch {
+      // If Turnstile verification itself errors, log but allow the scan
+      // (fail-open: don't block real users because of a Turnstile outage)
+      console.error('Turnstile verification error');
+    }
+  }
+
+  // Check daily scan cap
+  if (!checkDailyScanCap(env)) {
+    return jsonResponse(
+      { error: "We've reached our daily scan limit. Please try again tomorrow — the scanner resets each day." },
+      429
+    );
+  }
 
   // Validate required fields
   if (!businessName || !businessType || !city || !phone) {
