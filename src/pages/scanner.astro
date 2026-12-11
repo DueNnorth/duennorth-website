@@ -463,50 +463,23 @@ import Layout from '../layouts/Layout.astro';
   .result-card__platform {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
+    gap: 8px;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 5px 10px;
+    letter-spacing: 0.02em;
+    padding: 6px 14px;
     border-radius: 999px;
     width: fit-content;
+    border: 1px solid var(--color-gray-200);
+    background: var(--color-white);
+    color: var(--color-gray-900);
   }
 
-  .result-card__platform-icon {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .result-card__platform-logo {
+    height: 18px;
+    width: auto;
     flex-shrink: 0;
-  }
-
-  .result-card__platform--chatgpt {
-    background: #e8f5f0;
-    color: #0d7a4f;
-  }
-
-  .result-card__platform--chatgpt .result-card__platform-icon {
-    background: #10a37f;
-  }
-
-  .result-card__platform--claude {
-    background: #fef0e6;
-    color: #c2591a;
-  }
-
-  .result-card__platform--claude .result-card__platform-icon {
-    background: #d97706;
-  }
-
-  .result-card__platform--gemini {
-    background: #e8f0fe;
-    color: #1a56db;
-  }
-
-  .result-card__platform--gemini .result-card__platform-icon {
-    background: #4285f4;
+    display: block;
   }
 
   .result-card__status {
@@ -575,10 +548,31 @@ import Layout from '../layouts/Layout.astro';
     line-height: 1.6;
     padding-top: var(--space-sm);
     border-top: 1px solid var(--color-gray-100);
-    max-height: 200px;
+    max-height: 250px;
     overflow-y: auto;
-    white-space: pre-wrap;
     word-break: break-word;
+  }
+
+  .result-card__response p {
+    margin: 0 0 0.5em;
+  }
+
+  .result-card__response p:last-child {
+    margin-bottom: 0;
+  }
+
+  .result-card__response ul,
+  .result-card__response ol {
+    margin: 0.25em 0 0.5em;
+    padding-left: 1.25em;
+  }
+
+  .result-card__response li {
+    margin-bottom: 0.2em;
+  }
+
+  .result-card__response strong {
+    color: var(--color-gray-900);
   }
 
   .result-card__response--hidden {
@@ -976,15 +970,78 @@ import Layout from '../layouts/Layout.astro';
   });
 
   // =============================================
-  // PLATFORM BADGE — returns HTML for branded badge
+  // PLATFORM BADGE — returns HTML with real logo
   // =============================================
+  const platformLogos = {
+    chatgpt: '/logos/chatgpt-logo.png',
+    claude: '/logos/claude-logo.png',
+    gemini: '/logos/gemini-logo.png',
+  };
+
+  const platformLabels = {
+    chatgpt: 'ChatGPT',
+    claude: 'Claude',
+    gemini: 'Gemini',
+  };
+
   function platformBadge(platformId, platformName) {
-    const icons = {
-      chatgpt: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1L6.5 4L9.5 4.5L7.25 6.75L7.75 9.5L5 8L2.25 9.5L2.75 6.75L0.5 4.5L3.5 4L5 1Z" fill="white"/></svg></span>`,
-      claude: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="3" fill="white"/></svg></span>`,
-      gemini: `<span class="result-card__platform-icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 0.5C5 5 5 5 9.5 5C5 5 5 5 5 9.5C5 5 5 5 0.5 5C5 5 5 5 5 0.5Z" fill="white"/></svg></span>`,
-    };
-    return `<span class="result-card__platform result-card__platform--${platformId}">${icons[platformId] || ''}${escapeHtml(platformName)}</span>`;
+    const logo = platformLogos[platformId];
+    const label = platformLabels[platformId] || escapeHtml(platformName);
+    const logoImg = logo
+      ? `<img src="${logo}" alt="${label}" class="result-card__platform-logo" />`
+      : '';
+    return `<span class="result-card__platform">${logoImg}${label}</span>`;
+  }
+
+  // =============================================
+  // MARKDOWN RENDERER — lightweight, no dependencies
+  // =============================================
+  function renderMarkdown(text) {
+    if (!text) return '';
+
+    // Escape HTML first to prevent injection
+    let html = escapeHtml(text);
+
+    // Bold: **text** or __text__
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+    // Italic: *text* or _text_ (but not inside words with underscores)
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+    // Convert blocks of numbered list items
+    html = html.replace(/(?:^|\n)((?:\d+\.\s+.+(?:\n|$))+)/g, (match, block) => {
+      const items = block.trim().split('\n').map((line) => {
+        const content = line.replace(/^\d+\.\s+/, '');
+        return `<li>${content}</li>`;
+      }).join('');
+      return `\n<ol>${items}</ol>\n`;
+    });
+
+    // Convert blocks of bullet list items (- or *)
+    html = html.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, (match, block) => {
+      const items = block.trim().split('\n').map((line) => {
+        const content = line.replace(/^[-*]\s+/, '');
+        return `<li>${content}</li>`;
+      }).join('');
+      return `\n<ul>${items}</ul>\n`;
+    });
+
+    // Paragraphs: split on double newlines
+    html = html
+      .split(/\n{2,}/)
+      .map((block) => {
+        block = block.trim();
+        if (!block) return '';
+        // Don't wrap list blocks in <p>
+        if (block.startsWith('<ol>') || block.startsWith('<ul>')) return block;
+        return `<p>${block.replace(/\n/g, '<br>')}</p>`;
+      })
+      .filter(Boolean)
+      .join('');
+
+    // Single newlines within paragraphs → <br> (already handled above)
+    return html;
   }
 
   // =============================================
@@ -1048,16 +1105,30 @@ import Layout from '../layouts/Layout.astro';
       not_mentioned: 'Not Mentioned',
     };
 
-    card.innerHTML = `
-      ${platformBadge(data.platform, data.platformName)}
-      <span class="result-card__status result-card__status--${data.score}">
-        ${statusLabels[data.score] || data.score}
-      </span>
-      <button class="result-card__toggle" data-toggle-response>
-        Show AI response ▸
-      </button>
-      <div class="result-card__response result-card__response--hidden">${escapeHtml(data.response)}</div>
-    `;
+    // Build the card with separate elements for reliable toggling
+    const badgeHtml = platformBadge(data.platform, data.platformName);
+    const statusHtml = `<span class="result-card__status result-card__status--${data.score}">${statusLabels[data.score] || data.score}</span>`;
+    const renderedResponse = renderMarkdown(data.response);
+
+    card.innerHTML = badgeHtml + statusHtml;
+
+    // Create toggle button
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'result-card__toggle';
+    toggleBtn.textContent = 'Show AI response ▸';
+    card.appendChild(toggleBtn);
+
+    // Create response div
+    const responseDiv = document.createElement('div');
+    responseDiv.className = 'result-card__response result-card__response--hidden';
+    responseDiv.innerHTML = renderedResponse;
+    card.appendChild(responseDiv);
+
+    // Wire up toggle directly
+    toggleBtn.addEventListener('click', () => {
+      const hidden = responseDiv.classList.toggle('result-card__response--hidden');
+      toggleBtn.textContent = hidden ? 'Show AI response ▸' : 'Hide response ▾';
+    });
   }
 
   function updateResultCardError(data) {
@@ -1073,19 +1144,6 @@ import Layout from '../layouts/Layout.astro';
       <span class="result-card__error-reason" style="font-size:0.8rem;color:var(--color-gray-500);">${escapeHtml(data.reason)}</span>
     `;
   }
-
-  // Event delegation for toggle buttons (handles dynamically created elements)
-  resultsGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-toggle-response]');
-    if (!btn) return;
-
-    const responseDiv = btn.nextElementSibling;
-    if (!responseDiv) return;
-
-    const isHidden = responseDiv.classList.contains('result-card__response--hidden');
-    responseDiv.classList.toggle('result-card__response--hidden');
-    btn.textContent = isHidden ? 'Hide response ▾' : 'Show AI response ▸';
-  });
 
   function findPromptIndex(prompt) {
     // Find which prompt group this result belongs to
