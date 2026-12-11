@@ -755,6 +755,27 @@ import Layout from '../layouts/Layout.astro';
     font-size: 0.78rem;
   }
 
+  .nap-card__insight {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-gray-100);
+  }
+  .nap-card__comment {
+    font-size: 0.82rem;
+    color: var(--color-gray-600);
+    margin: 0 0 var(--space-xs) 0;
+    line-height: 1.45;
+  }
+  .nap-card__action {
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
+    margin: 0;
+    line-height: 1.4;
+  }
+  .nap-card__action strong {
+    color: var(--color-gray-700);
+  }
+
   .nap-summary {
     margin-top: var(--space-xl);
     text-align: center;
@@ -1304,6 +1325,39 @@ import Layout from '../layouts/Layout.astro';
   // =============================================
   // NAP — UPDATE CARD
   // =============================================
+  // Source-specific context for each status
+  const napContext = {
+    google: {
+      match: { comment: 'Your Google Business Profile info is accurate.', action: 'Keep your profile updated as your business evolves.' },
+      mismatch: { comment: 'Your Google listing has outdated or incorrect info. This is the most important directory for local search.', action: 'Update your Google Business Profile at business.google.com.' },
+      not_found: { comment: 'Your business doesn\'t appear in Google\'s directory. This directly impacts your visibility in Google Search and Maps.', action: 'Claim your free Google Business Profile at business.google.com.' },
+    },
+    nominatim: {
+      match: { comment: 'Your business info is accurate on OpenStreetMap, which feeds data to many apps and services.', action: 'No action needed — your listing looks good.' },
+      mismatch: { comment: 'OpenStreetMap has different info for your business. Many navigation and mapping apps pull from this source.', action: 'Edit your listing for free at openstreetmap.org.' },
+      not_found: { comment: 'Your business isn\'t listed on OpenStreetMap. Apps like DuckDuckGo and many GPS devices use this data.', action: 'Add your business for free at openstreetmap.org.' },
+    },
+    tomtom: {
+      match: { comment: 'Your info is correct on TomTom, which powers navigation systems and mapping services worldwide.', action: 'No action needed — your listing looks good.' },
+      mismatch: { comment: 'TomTom has different info for your business. This data feeds into vehicle navigation systems and partner apps.', action: 'Submit a correction at tomtom.com/mapshare.' },
+      not_found: { comment: 'Your business isn\'t in TomTom\'s directory. Many vehicle GPS systems and apps rely on this data.', action: 'Add your business at tomtom.com/mapshare.' },
+    },
+    foursquare: {
+      match: { comment: 'Your Foursquare listing is accurate. This data feeds into Apple Maps, Uber, and many other apps.', action: 'No action needed — your listing looks good.' },
+      mismatch: { comment: 'Foursquare has different info for your business. Their data powers Apple Maps, Uber, Samsung, and other platforms.', action: 'Claim and update your listing at business.foursquare.com.' },
+      not_found: { comment: 'Your business isn\'t on Foursquare. Their data feeds into Apple Maps, Uber, Samsung, and 150,000+ apps.', action: 'Add your business at business.foursquare.com.' },
+    },
+    here: {
+      match: { comment: 'Your info is correct on HERE Maps, a major data provider for automotive and enterprise mapping.', action: 'No action needed — your listing looks good.' },
+      mismatch: { comment: 'HERE Maps has different info for your business. This data appears in vehicle dashboards, logistics tools, and partner apps.', action: 'Submit a correction at wego.here.com.' },
+      not_found: { comment: 'Your business isn\'t in HERE\'s directory. Their data powers mapping in vehicles from BMW, Mercedes, and others.', action: 'Add your business at wego.here.com.' },
+    },
+  };
+
+  function getNapInsight(source, status) {
+    return napContext[source]?.[status] || { comment: '', action: '' };
+  }
+
   function updateNapCard(data) {
     const card = document.getElementById(`nap-${data.source}`);
     if (!card) return;
@@ -1316,6 +1370,7 @@ import Layout from '../layouts/Layout.astro';
       not_found: 'Not Found',
     };
     const statusText = statusLabels[data.status] || data.status;
+    const insight = getNapInsight(data.source, data.status);
 
     let detailsHtml = '';
 
@@ -1345,9 +1400,14 @@ import Layout from '../layouts/Layout.astro';
         }
       }
       detailsHtml += '</dl>';
-    } else if (data.status === 'not_found') {
-      detailsHtml = `<p style="font-size:0.82rem;color:var(--color-gray-500);margin:0;">No matching listing found on this platform.</p>`;
     }
+
+    const insightHtml = insight.comment ? `
+      <div class="nap-card__insight">
+        <p class="nap-card__comment">${insight.comment}</p>
+        ${insight.action ? `<p class="nap-card__action"><strong>Next step:</strong> ${insight.action}</p>` : ''}
+      </div>
+    ` : '';
 
     card.innerHTML = `
       <div class="nap-card__header">
@@ -1358,6 +1418,7 @@ import Layout from '../layouts/Layout.astro';
         <span class="result-card__status-text result-card__status-text--${data.status === 'match' ? 'mentioned' : data.status === 'mismatch' ? 'category' : 'not-found'}">${statusText}</span>
       </div>
       ${detailsHtml}
+      ${insightHtml}
     `;
   }
 
@@ -1374,7 +1435,7 @@ import Layout from '../layouts/Layout.astro';
         <span class="result-card__status-dot result-card__status-dot--error"></span>
         <span class="result-card__status-text result-card__status-text--error">Could Not Check</span>
       </div>
-      <p style="font-size:0.82rem;color:var(--color-gray-500);margin:0;">${escapeHtml(data.reason)}</p>
+      <p style="font-size:0.82rem;color:var(--color-gray-500);margin:0;">We couldn't reach this platform right now. Try scanning again later.</p>
     `;
   }
 
