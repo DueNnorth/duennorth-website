@@ -1139,6 +1139,34 @@ async function handleContactForm(request, env) {
       return jsonResponse({ ok: true }, 200);
     }
 
+    // Cloudflare Turnstile verification
+    const turnstileToken = formData.get("cf-turnstile-response");
+    if (!turnstileToken) {
+      return jsonResponse(
+        { ok: false, error: "Bot verification failed. Please try again." },
+        400
+      );
+    }
+
+    if (env.TURNSTILE_SECRET_KEY) {
+      const tsForm = new FormData();
+      tsForm.append("secret", env.TURNSTILE_SECRET_KEY);
+      tsForm.append("response", turnstileToken);
+
+      const tsResponse = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        { method: "POST", body: tsForm }
+      );
+      const tsResult = await tsResponse.json();
+
+      if (!tsResult.success) {
+        return jsonResponse(
+          { ok: false, error: "Bot verification failed. Please try again." },
+          403
+        );
+      }
+    }
+
     // Extract form fields
     const name = formData.get("name")?.trim() || "";
     const business = formData.get("business")?.trim() || "";

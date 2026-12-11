@@ -102,6 +102,9 @@ import Layout from '../layouts/Layout.astro';
                 <textarea id="message" name="message" rows="4" placeholder="Tell us about your goals, challenges, or questions."></textarea>
               </div>
 
+              <!-- Cloudflare Turnstile bot protection -->
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGrXzUXxCmU6q2Ks" data-theme="light"></div>
+
               <button type="submit" class="btn btn--primary btn--full">Join the Waitlist</button>
 
               <p class="form-disclaimer">
@@ -253,6 +256,9 @@ import Layout from '../layouts/Layout.astro';
         <a href="/scanner" class="btn btn--white">Try the Scanner</a>
       </div>
     </section>
+
+<!-- Cloudflare Turnstile script -->
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 </Layout>
 
@@ -688,6 +694,15 @@ import Layout from '../layouts/Layout.astro';
     // Hide any previous error
     errorDiv.hidden = true;
 
+    // Check for Turnstile token
+    const turnstileInput = form.querySelector('[name="cf-turnstile-response"]');
+    if (!turnstileInput || !turnstileInput.value) {
+      errorDiv.querySelector("p").textContent =
+        "Please complete the security check before submitting.";
+      errorDiv.hidden = false;
+      return;
+    }
+
     // Show loading state
     submitBtn.textContent = "Sending…";
     submitBtn.classList.add("btn--loading");
@@ -705,15 +720,26 @@ import Layout from '../layouts/Layout.astro';
         form.hidden = true;
         successDiv.hidden = false;
       } else {
-        // Show error
+        // Show error with server message if available
+        if (data.error) {
+          errorDiv.querySelector("p").textContent = data.error;
+        } else {
+          errorDiv.querySelector("p").innerHTML =
+            'Something went wrong. Please try again or email us directly at <a href="mailto:daniel@duennorth.com">daniel@duennorth.com</a>.';
+        }
         errorDiv.hidden = false;
         submitBtn.textContent = originalText;
         submitBtn.classList.remove("btn--loading");
+        // Reset Turnstile widget so user can retry
+        if (window.turnstile) turnstile.reset();
       }
     } catch (err) {
+      errorDiv.querySelector("p").innerHTML =
+        'Something went wrong. Please try again or email us directly at <a href="mailto:daniel@duennorth.com">daniel@duennorth.com</a>.';
       errorDiv.hidden = false;
       submitBtn.textContent = originalText;
       submitBtn.classList.remove("btn--loading");
+      if (window.turnstile) turnstile.reset();
     }
   });
 </script>
