@@ -51,7 +51,13 @@ import Layout from '../layouts/Layout.astro';
               business day to schedule a free 30-minute consultation.
             </p>
 
-            <form class="contact-form" id="contact-form" action="#" method="POST">
+            <form class="contact-form" id="contact-form" action="/api/contact" method="POST">
+              <!-- Honeypot — hidden from humans, catches bots -->
+              <div class="form-field--honey" aria-hidden="true">
+                <label for="_honey">Do not fill this out</label>
+                <input type="text" id="_honey" name="_honey" tabindex="-1" autocomplete="off" />
+              </div>
+
               <div class="form-row">
                 <div class="form-field">
                   <label for="name">Name <span class="required">*</span></label>
@@ -105,6 +111,25 @@ import Layout from '../layouts/Layout.astro';
                 take on new projects.
               </p>
             </form>
+
+            <!-- Success message — hidden by default -->
+            <div class="form-success" id="form-success" hidden>
+              <div class="form-success__icon">&#10003;</div>
+              <h3>You're on the List</h3>
+              <p>
+                Thanks for your interest! We'll review your info and reach
+                out as soon as we're taking on new projects.
+              </p>
+            </div>
+
+            <!-- Error message — hidden by default -->
+            <div class="form-error" id="form-error" hidden>
+              <p>
+                Something went wrong. Please try again or email us
+                directly at
+                <a href="mailto:daniel@duennorth.com">daniel@duennorth.com</a>.
+              </p>
+            </div>
           </div>
 
           <!-- Contact Sidebar -->
@@ -584,4 +609,112 @@ import Layout from '../layouts/Layout.astro';
       grid-template-columns: 1fr;
     }
   }
+
+  /* --- Honeypot (invisible to humans) --- */
+  .form-field--honey {
+    position: absolute;
+    left: -9999px;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* --- Success Message --- */
+  .form-success {
+    text-align: center;
+    padding: var(--space-3xl) var(--space-xl);
+  }
+
+  .form-success__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-green);
+    color: var(--color-white);
+    font-size: 1.5rem;
+    margin: 0 auto var(--space-lg);
+  }
+
+  .form-success h3 {
+    color: var(--color-green-dark);
+    margin-bottom: var(--space-sm);
+  }
+
+  .form-success p {
+    color: var(--color-gray-700);
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* --- Error Message --- */
+  .form-error {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    margin-top: var(--space-md);
+  }
+
+  .form-error p {
+    color: #991b1b;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  .form-error a {
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  /* --- Submitting state --- */
+  .btn--loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
 </style>
+
+<script>
+  const form = document.getElementById("contact-form");
+  const successDiv = document.getElementById("form-success");
+  const errorDiv = document.getElementById("form-error");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+
+    // Hide any previous error
+    errorDiv.hidden = true;
+
+    // Show loading state
+    submitBtn.textContent = "Sending…";
+    submitBtn.classList.add("btn--loading");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        body: new FormData(form),
+      });
+
+      const data = await response.json();
+
+      if (data.ok) {
+        // Hide the form, show success
+        form.hidden = true;
+        successDiv.hidden = false;
+      } else {
+        // Show error
+        errorDiv.hidden = false;
+        submitBtn.textContent = originalText;
+        submitBtn.classList.remove("btn--loading");
+      }
+    } catch (err) {
+      errorDiv.hidden = false;
+      submitBtn.textContent = originalText;
+      submitBtn.classList.remove("btn--loading");
+    }
+  });
+</script>
