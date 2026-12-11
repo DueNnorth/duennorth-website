@@ -671,10 +671,11 @@ async function checkFoursquare(ctx, env) {
     limit: "5",
   });
 
-  const res = await fetch(`https://api.foursquare.com/v3/places/search?${params}`, {
+  const res = await fetch(`https://places-api.foursquare.com/places/search?${params}`, {
     headers: {
-      Authorization: env.FOURSQUARE_API_KEY,
+      Authorization: `Bearer ${env.FOURSQUARE_API_KEY}`,
       Accept: "application/json",
+      "X-Places-Api-Version": "2025-06-17",
     },
   });
 
@@ -728,9 +729,21 @@ async function checkHere(ctx, env) {
     return { source: "here", sourceName: "HERE Maps", status: "could_not_check", reason: "API key not configured" };
   }
 
-  const q = encodeURIComponent(`${ctx.businessName}, ${ctx.city}, ${ctx.state}`);
+  // Step 1: Geocode the city to get coordinates (required by /discover)
+  const geoQ = encodeURIComponent(`${ctx.city}, ${ctx.state}`);
+  const geoRes = await fetch(
+    `https://geocode.search.hereapi.com/v1/geocode?q=${geoQ}&limit=1&apiKey=${env.HERE_API_KEY}`,
+  );
+
+  if (!geoRes.ok) throw new Error(`HERE geocode ${geoRes.status}`);
+  const geoData = await geoRes.json();
+  const pos = geoData.items?.[0]?.position;
+  if (!pos) throw new Error("Could not geocode city");
+
+  // Step 2: Discover the business using the city's coordinates
+  const q = encodeURIComponent(`${ctx.businessName}`);
   const res = await fetch(
-    `https://discover.search.hereapi.com/v1/discover?q=${q}&in=countryCode:USA&limit=5&apiKey=${env.HERE_API_KEY}`,
+    `https://discover.search.hereapi.com/v1/discover?q=${q}&at=${pos.lat},${pos.lng}&limit=5&apiKey=${env.HERE_API_KEY}`,
   );
 
   if (!res.ok) throw new Error(`HERE ${res.status}`);
