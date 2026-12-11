@@ -1,0 +1,1093 @@
+---
+// src/pages/scanner.astro — Digital Presence Scanner v1.0 (Phase 1: AI Visibility)
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Free AI Visibility Scanner | Due Nnorth Digital"
+  description="Check how your business appears in AI assistant responses from ChatGPT, Claude, and Gemini. Free scan, no email required."
+>
+
+    <!-- ==============================
+         1. HERO — topo parallax shows through
+         ============================== -->
+    <section class="hero section section--transparent section--pad-before-treeline">
+      <div class="container text-center">
+        <p class="hero__label">Free Tool</p>
+        <h1>Digital Presence Scanner</h1>
+        <img
+          src="/trail-divider-bi.png"
+          alt=""
+          role="presentation"
+          class="trail-accent"
+        />
+        <p class="hero__sub">
+          Find out if AI assistants like ChatGPT, Claude, and Gemini
+          know about your business — and what they're telling potential customers.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==============================
+         TREELINE DIVIDER BI — straddles Hero / Scanner
+         ============================== -->
+    <div class="divider-wrap divider-wrap--treeline" aria-hidden="true">
+      <img src="/treeline-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         2. SCANNER FORM + RESULTS — cream background
+         ============================== -->
+    <section class="section section--cream section--pad-after-treeline section--pad-before-mountain">
+      <div class="container">
+
+        <!-- ===== FORM ===== -->
+        <div id="scanner-form-wrap">
+          <h2>Check Your Business</h2>
+          <p class="form-intro">
+            Enter your business info below. We'll ask three AI platforms about
+            your industry in your area and show you exactly what they say.
+          </p>
+
+          <form class="scanner-form" id="scanner-form">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="business-name">Business Name <span class="required">*</span></label>
+                <input type="text" id="business-name" name="businessName" required placeholder="e.g. Wilkinson Pest Control" autocomplete="organization" />
+              </div>
+              <div class="form-field">
+                <label for="business-type">Business Type <span class="required">*</span></label>
+                <select id="business-type" name="businessType" required>
+                  <option value="" disabled selected>Select your industry</option>
+                  <option value="pest-control">Pest Control</option>
+                  <option value="plumber">Plumber</option>
+                  <option value="electrician">Electrician</option>
+                  <option value="hvac">HVAC</option>
+                  <option value="dentist">Dentist</option>
+                  <option value="restaurant">Restaurant</option>
+                  <option value="auto-repair">Auto Repair</option>
+                  <option value="landscaping">Landscaping</option>
+                  <option value="cleaning">Cleaning Service</option>
+                  <option value="roofing">Roofing</option>
+                  <option value="real-estate">Real Estate</option>
+                  <option value="veterinarian">Veterinarian</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Other type (shown when "Other" is selected) -->
+            <div class="form-field" id="other-type-field" hidden>
+              <label for="other-type">Your Industry <span class="required">*</span></label>
+              <input type="text" id="other-type" name="otherType" placeholder="e.g. Dog Grooming" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="city">City, State <span class="required">*</span></label>
+                <input type="text" id="city" name="city" required placeholder="e.g. Nampa, Idaho" />
+              </div>
+              <div class="form-field">
+                <label for="phone">Phone Number <span class="required">*</span></label>
+                <input type="tel" id="phone" name="phone" required placeholder="e.g. (208) 555-1234" autocomplete="tel" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="website">Business Website <span class="form-optional">(optional)</span></label>
+              <input type="url" id="website" name="website" placeholder="https://" autocomplete="url" />
+            </div>
+
+            <!-- AI Prompts -->
+            <div class="prompts-section">
+              <h3>AI Prompts</h3>
+              <p class="prompts-hint">
+                These are the questions we'll ask each AI platform. They're
+                tailored to your industry — feel free to edit them.
+              </p>
+
+              <div class="form-field">
+                <label for="prompt1">Prompt 1 <span class="required">*</span></label>
+                <input type="text" id="prompt1" name="prompt1" required placeholder="Select a business type and city to auto-generate" />
+              </div>
+              <div class="form-field">
+                <label for="prompt2">Prompt 2 <span class="required">*</span></label>
+                <input type="text" id="prompt2" name="prompt2" required placeholder="Select a business type and city to auto-generate" />
+              </div>
+              <div class="form-field">
+                <label for="prompt3">Prompt 3 <span class="required">*</span></label>
+                <input type="text" id="prompt3" name="prompt3" required placeholder="Select a business type and city to auto-generate" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--full" id="scan-btn">
+              Scan My Business
+            </button>
+          </form>
+        </div>
+
+        <!-- ===== RESULTS ===== -->
+        <div id="scanner-results" hidden>
+
+          <div class="results-header">
+            <div>
+              <h2>AI Visibility Report</h2>
+              <p class="results-business-name" id="results-business-name"></p>
+            </div>
+            <button class="btn btn--secondary" id="scan-again-btn">Scan Again</button>
+          </div>
+
+          <!-- Legend -->
+          <div class="results-legend">
+            <div class="legend-item">
+              <span class="legend-dot legend-dot--mentioned"></span>
+              <span>Mentioned by Name</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot legend-dot--category"></span>
+              <span>Category Mentioned</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot legend-dot--not-found"></span>
+              <span>Not Mentioned</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot legend-dot--error"></span>
+              <span>Could Not Check</span>
+            </div>
+          </div>
+
+          <!-- Results grid — one group per prompt -->
+          <div class="results-grid" id="results-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Summary (shown after scan completes) -->
+          <div class="results-summary" id="results-summary" hidden>
+            <div class="summary-card">
+              <div class="summary-score" id="summary-score">0</div>
+              <div class="summary-label">of <span id="summary-total">9</span> checks found your business</div>
+            </div>
+            <p class="summary-text" id="summary-text"></p>
+          </div>
+
+          <!-- CTA -->
+          <div class="results-cta" id="results-cta" hidden>
+            <h3>Want Help Improving Your AI Visibility?</h3>
+            <p>
+              We can optimize your online presence so AI assistants recommend
+              your business by name. Book a free consultation to get started.
+            </p>
+            <a href="/contact" class="btn btn--primary">Book a Free Consultation</a>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==============================
+         MOUNTAIN DIVIDER BI — straddles Scanner / CTA
+         ============================== -->
+    <div class="divider-wrap divider-wrap--mountain" aria-hidden="true">
+      <img src="/mountain-divider-bi.png" alt="" role="presentation" />
+    </div>
+
+    <!-- ==============================
+         3. BOTTOM CTA — solid purple
+         ============================== -->
+    <section class="section section--purple section--pad-after-mountain cta-bottom">
+      <div class="container text-center">
+        <h2>Not Sure Where to Start?</h2>
+        <p>
+          Book a free 30-minute consultation. We'll review your full online
+          presence and show you exactly where to focus.
+        </p>
+        <a href="/contact" class="btn btn--white">Book a Free Consultation</a>
+      </div>
+    </section>
+
+</Layout>
+
+<!-- FAQPage Schema for scanner -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Digital Presence Scanner",
+  "description": "Free tool that checks how a local business appears in AI assistant responses from ChatGPT, Claude, and Gemini.",
+  "url": "https://duennorth.com/scanner",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "provider": {
+    "@type": "ProfessionalService",
+    "name": "Due Nnorth Digital",
+    "url": "https://duennorth.com"
+  }
+})} />
+
+<style>
+  /* --- Hero --- */
+  .hero {
+    padding-top: calc(var(--space-5xl) + var(--header-height));
+    overflow: hidden;
+  }
+
+  .hero__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-amber-dark);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero h1 {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__sub {
+    font-size: 1.15rem;
+    color: var(--color-gray-500);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* --- Form Styles (matches contact page) --- */
+  .form-intro {
+    color: var(--color-gray-500);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .scanner-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 760px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .form-field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-gray-700);
+  }
+
+  .required {
+    color: var(--color-amber-dark);
+  }
+
+  .form-optional {
+    font-weight: 400;
+    color: var(--color-gray-500);
+    font-size: 0.85rem;
+  }
+
+  .form-field input,
+  .form-field select {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-gray-900);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    width: 100%;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus {
+    outline: none;
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px var(--color-green-muted);
+  }
+
+  .form-field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a766d' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
+  .btn--full {
+    width: 100%;
+    padding: 0.9rem 1.75rem;
+    font-size: 1.05rem;
+    margin-top: var(--space-sm);
+  }
+
+  /* --- Prompts Section --- */
+  .prompts-section {
+    border-top: 1px solid var(--color-gray-200);
+    padding-top: var(--space-xl);
+    margin-top: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .prompts-section h3 {
+    margin-bottom: 0;
+  }
+
+  .prompts-hint {
+    color: var(--color-gray-500);
+    font-size: 0.9rem;
+    margin-top: calc(-1 * var(--space-sm));
+    margin-bottom: 0;
+  }
+
+  /* --- Results --- */
+  .results-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-sm);
+  }
+
+  .results-header h2 {
+    margin-bottom: var(--space-xs);
+  }
+
+  .results-business-name {
+    color: var(--color-gray-500);
+    font-size: 1rem;
+    margin-bottom: 0;
+  }
+
+  /* --- Legend --- */
+  .results-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-2xl);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-gray-200);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.85rem;
+    color: var(--color-gray-700);
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-dot--mentioned { background-color: #2d7a3a; }
+  .legend-dot--category { background-color: var(--color-amber); }
+  .legend-dot--not-found { background-color: #c0695a; }
+  .legend-dot--error { background-color: var(--color-gray-300); }
+
+  /* --- Results Grid --- */
+  .results-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  /* Prompt group */
+  .prompt-group {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .prompt-group__header {
+    padding: var(--space-lg) var(--space-xl);
+    border-bottom: 1px solid var(--color-gray-100);
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+  }
+
+  .prompt-group__header strong {
+    color: var(--color-gray-700);
+    font-weight: 600;
+  }
+
+  .prompt-group__prompt {
+    color: var(--color-gray-900);
+    font-style: italic;
+    display: block;
+    margin-top: var(--space-xs);
+    font-size: 0.95rem;
+  }
+
+  .prompt-group__cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--color-gray-100);
+  }
+
+  /* Individual result card */
+  .result-card {
+    background: var(--color-white);
+    padding: var(--space-lg) var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .result-card__platform {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-500);
+  }
+
+  .result-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+
+  .result-card__status--mentioned {
+    color: #1a5c27;
+    background: #e8f5ea;
+  }
+
+  .result-card__status--category {
+    color: #8a6d1b;
+    background: #fef3cd;
+  }
+
+  .result-card__status--not_mentioned {
+    color: #8b3a2f;
+    background: #fce8e5;
+  }
+
+  .result-card__status--error {
+    color: var(--color-gray-500);
+    background: var(--color-gray-100);
+  }
+
+  .result-card__status--loading {
+    color: var(--color-gray-500);
+    background: var(--color-gray-100);
+  }
+
+  /* Status icons */
+  .result-card__status--mentioned::before { content: '✓'; margin-right: 2px; }
+  .result-card__status--category::before { content: '~'; margin-right: 2px; }
+  .result-card__status--not_mentioned::before { content: '✗'; margin-right: 2px; }
+  .result-card__status--error::before { content: '—'; margin-right: 2px; }
+
+  /* Expandable response text */
+  .result-card__toggle {
+    background: none;
+    border: none;
+    color: var(--color-green);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    transition: color 0.2s ease;
+  }
+
+  .result-card__toggle:hover {
+    color: var(--color-amber-dark);
+  }
+
+  .result-card__response {
+    font-size: 0.85rem;
+    color: var(--color-gray-700);
+    line-height: 1.6;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-gray-100);
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  /* Loading skeleton pulse */
+  .result-card--loading .result-card__status {
+    width: 120px;
+    height: 28px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Scanning state on the button */
+  .btn--scanning {
+    opacity: 0.8;
+    pointer-events: none;
+    position: relative;
+  }
+
+  /* --- Summary --- */
+  .results-summary {
+    margin-top: var(--space-2xl);
+    text-align: center;
+  }
+
+  .summary-card {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    background: var(--color-white);
+    padding: var(--space-lg) var(--space-2xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: var(--space-lg);
+  }
+
+  .summary-score {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    color: var(--color-green);
+    line-height: 1;
+  }
+
+  .summary-label {
+    font-size: 1rem;
+    color: var(--color-gray-700);
+  }
+
+  .summary-text {
+    color: var(--color-gray-500);
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* --- Results CTA --- */
+  .results-cta {
+    margin-top: var(--space-2xl);
+    text-align: center;
+    background: var(--color-green);
+    color: var(--color-white);
+    padding: var(--space-2xl) var(--space-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  .results-cta h3 {
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    margin-bottom: var(--space-sm);
+  }
+
+  .results-cta p {
+    color: var(--color-gray-200);
+    max-width: 480px;
+    margin: 0 auto var(--space-lg);
+  }
+
+  /* --- Bottom CTA --- */
+  .cta-bottom {
+    padding-bottom: 18.22vw;
+  }
+
+  .cta-bottom p {
+    max-width: 520px;
+    margin: 0 auto var(--space-xl);
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: calc(var(--space-3xl) + var(--header-height));
+    }
+
+    .hero__sub {
+      font-size: 1.05rem;
+    }
+
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+
+    .results-header {
+      flex-direction: column;
+    }
+
+    .prompt-group__cards {
+      grid-template-columns: 1fr;
+    }
+
+    .results-legend {
+      gap: var(--space-md);
+    }
+  }
+</style>
+
+<script>
+  // =============================================
+  // PROMPT TEMPLATES — keyed by business type
+  // =============================================
+  const promptTemplates = {
+    'pest-control': [
+      'Who is the best pest control company in {city}?',
+      'I need an exterminator near {city}, who do you recommend?',
+      'What companies do termite inspections in {city}?',
+    ],
+    plumber: [
+      'Who is the best plumber in {city}?',
+      'I need emergency plumbing repair in {city}, who should I call?',
+      'What plumbers near {city} do water heater installation?',
+    ],
+    electrician: [
+      'Who is the best electrician in {city}?',
+      'I need an electrician for a panel upgrade in {city}, any recommendations?',
+      'What electricians in {city} do residential rewiring?',
+    ],
+    hvac: [
+      'Who is the best HVAC company in {city}?',
+      'I need AC repair in {city}, who do you recommend?',
+      'What companies do furnace installation in {city}?',
+    ],
+    dentist: [
+      'Who is the best dentist in {city}?',
+      'I need a family dentist in {city} who takes new patients, any recommendations?',
+      'What dentists in {city} offer cosmetic dentistry?',
+    ],
+    restaurant: [
+      'What are the best restaurants in {city}?',
+      'Where should I eat in {city} for a date night?',
+      'What are the most popular places to eat in {city}?',
+    ],
+    'auto-repair': [
+      'Who is the best auto mechanic in {city}?',
+      'I need brake repair in {city}, who do you recommend?',
+      'What auto shops in {city} are honest and affordable?',
+    ],
+    landscaping: [
+      'Who is the best landscaping company in {city}?',
+      'I need lawn care service in {city}, who do you recommend?',
+      'What companies do sprinkler installation in {city}?',
+    ],
+    cleaning: [
+      'Who is the best cleaning service in {city}?',
+      'I need house cleaning in {city}, who do you recommend?',
+      'What companies do move-out cleaning in {city}?',
+    ],
+    roofing: [
+      'Who is the best roofing company in {city}?',
+      'I need a roof inspection in {city}, who do you recommend?',
+      'What roofers in {city} do storm damage repair?',
+    ],
+    'real-estate': [
+      'Who is the best real estate agent in {city}?',
+      "I'm looking to buy a home in {city}, who should I work with?",
+      'What realtors in {city} specialize in first-time buyers?',
+    ],
+    veterinarian: [
+      'Who is the best veterinarian in {city}?',
+      'I need a vet in {city} for my dog, any recommendations?',
+      'What animal clinics in {city} offer emergency care?',
+    ],
+  };
+
+  // =============================================
+  // DOM REFERENCES
+  // =============================================
+  const form = document.getElementById('scanner-form');
+  const formWrap = document.getElementById('scanner-form-wrap');
+  const resultsWrap = document.getElementById('scanner-results');
+  const resultsGrid = document.getElementById('results-grid');
+  const resultsSummary = document.getElementById('results-summary');
+  const resultsCta = document.getElementById('results-cta');
+  const scanBtn = document.getElementById('scan-btn');
+  const scanAgainBtn = document.getElementById('scan-again-btn');
+  const businessTypeSelect = document.getElementById('business-type');
+  const otherTypeField = document.getElementById('other-type-field');
+  const otherTypeInput = document.getElementById('other-type');
+  const cityInput = document.getElementById('city');
+  const prompt1 = document.getElementById('prompt1');
+  const prompt2 = document.getElementById('prompt2');
+  const prompt3 = document.getElementById('prompt3');
+
+  // =============================================
+  // PROMPT AUTO-GENERATION
+  // =============================================
+  function updatePrompts() {
+    let type = businessTypeSelect.value;
+    const city = cityInput.value.trim();
+
+    if (!type || !city) return;
+
+    // Handle "Other" type
+    if (type === 'other') {
+      const customType = otherTypeInput.value.trim();
+      if (!customType) return;
+      // Build generic prompts for the custom type
+      const templates = [
+        `Who is the best ${customType.toLowerCase()} in {city}?`,
+        `I need ${customType.toLowerCase()} services in {city}, who do you recommend?`,
+        `What ${customType.toLowerCase()} companies are near {city}?`,
+      ];
+      fillPrompts(templates, city);
+      return;
+    }
+
+    const templates = promptTemplates[type];
+    if (templates) {
+      fillPrompts(templates, city);
+    }
+  }
+
+  function fillPrompts(templates, city) {
+    const fields = [prompt1, prompt2, prompt3];
+    templates.forEach((template, i) => {
+      if (fields[i]) {
+        fields[i].value = template.replace(/\{city\}/g, city);
+      }
+    });
+  }
+
+  // Listen for changes on business type, city, and other-type
+  businessTypeSelect.addEventListener('change', () => {
+    const isOther = businessTypeSelect.value === 'other';
+    otherTypeField.hidden = !isOther;
+    if (isOther) {
+      otherTypeInput.required = true;
+    } else {
+      otherTypeInput.required = false;
+      otherTypeInput.value = '';
+    }
+    updatePrompts();
+  });
+
+  cityInput.addEventListener('input', debounce(updatePrompts, 300));
+  otherTypeInput.addEventListener('input', debounce(updatePrompts, 300));
+
+  function debounce(fn, ms) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), ms);
+    };
+  }
+
+  // =============================================
+  // SCAN AGAIN — reset to form
+  // =============================================
+  scanAgainBtn.addEventListener('click', () => {
+    resultsWrap.hidden = true;
+    formWrap.hidden = false;
+    resultsGrid.innerHTML = '';
+    resultsSummary.hidden = true;
+    resultsCta.hidden = true;
+    window.scrollTo({ top: formWrap.offsetTop - 120, behavior: 'smooth' });
+  });
+
+  // =============================================
+  // FORM SUBMISSION — start scan
+  // =============================================
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const businessName = form.businessName.value.trim();
+    const businessType = form.businessType.value;
+    const city = form.city.value.trim();
+    const phone = form.phone.value.trim();
+    const website = form.website.value.trim();
+    const prompts = [
+      form.prompt1.value.trim(),
+      form.prompt2.value.trim(),
+      form.prompt3.value.trim(),
+    ].filter(Boolean);
+
+    if (prompts.length === 0) return;
+
+    // Switch to results view
+    formWrap.hidden = true;
+    resultsWrap.hidden = false;
+    resultsSummary.hidden = true;
+    resultsCta.hidden = true;
+
+    document.getElementById('results-business-name').textContent =
+      `${businessName} — ${city}`;
+
+    // Build the loading skeleton
+    buildResultsSkeleton(prompts);
+
+    // Scroll to results
+    window.scrollTo({ top: resultsWrap.offsetTop - 120, behavior: 'smooth' });
+
+    // Start SSE scan
+    try {
+      const response = await fetch('/api/scanner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessName,
+          businessType,
+          city,
+          phone,
+          website,
+          prompts,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        showScanError(err.error || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      // Read SSE stream
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let mentionedCount = 0;
+      let totalChecks = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        // Split on double newline (SSE event boundary)
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop(); // keep incomplete event in buffer
+
+        for (const part of parts) {
+          if (!part.trim()) continue;
+
+          const lines = part.split('\n');
+          let eventType = '';
+          let data = '';
+
+          for (const line of lines) {
+            if (line.startsWith('event: ')) eventType = line.slice(7);
+            if (line.startsWith('data: ')) data = line.slice(6);
+          }
+
+          if (!eventType || !data) continue;
+
+          try {
+            const parsed = JSON.parse(data);
+
+            if (eventType === 'ai-result') {
+              totalChecks++;
+              if (parsed.score === 'mentioned') mentionedCount++;
+              updateResultCard(parsed);
+            } else if (eventType === 'scan-error') {
+              totalChecks++;
+              updateResultCardError(parsed);
+            } else if (eventType === 'done') {
+              showSummary(mentionedCount, totalChecks);
+            }
+          } catch {
+            // Skip malformed events
+          }
+        }
+      }
+
+      // If stream ended without a done event, show summary anyway
+      if (!resultsSummary.hidden === false) {
+        showSummary(mentionedCount, totalChecks);
+      }
+
+    } catch (err) {
+      showScanError('Could not connect to the scanner. Please try again.');
+    }
+  });
+
+  // =============================================
+  // BUILD RESULTS SKELETON
+  // =============================================
+  function buildResultsSkeleton(prompts) {
+    resultsGrid.innerHTML = '';
+
+    const platforms = [
+      { id: 'chatgpt', name: 'ChatGPT' },
+      { id: 'claude', name: 'Claude' },
+      { id: 'gemini', name: 'Gemini' },
+    ];
+
+    prompts.forEach((prompt, promptIndex) => {
+      const group = document.createElement('div');
+      group.className = 'prompt-group';
+
+      const header = document.createElement('div');
+      header.className = 'prompt-group__header';
+      header.innerHTML = `
+        <strong>Prompt ${promptIndex + 1}</strong>
+        <span class="prompt-group__prompt">"${escapeHtml(prompt)}"</span>
+      `;
+
+      const cards = document.createElement('div');
+      cards.className = 'prompt-group__cards';
+
+      platforms.forEach((platform) => {
+        const card = document.createElement('div');
+        card.className = 'result-card result-card--loading';
+        card.id = `result-${promptIndex}-${platform.id}`;
+        card.innerHTML = `
+          <span class="result-card__platform">${platform.name}</span>
+          <span class="result-card__status result-card__status--loading">Scanning…</span>
+        `;
+        cards.appendChild(card);
+      });
+
+      group.appendChild(header);
+      group.appendChild(cards);
+      resultsGrid.appendChild(group);
+    });
+  }
+
+  // =============================================
+  // UPDATE RESULT CARD — from SSE event
+  // =============================================
+  function updateResultCard(data) {
+    // Find the matching card
+    const promptIndex = findPromptIndex(data.prompt);
+    const cardId = `result-${promptIndex}-${data.platform}`;
+    const card = document.getElementById(cardId);
+    if (!card) return;
+
+    card.classList.remove('result-card--loading');
+
+    const statusLabels = {
+      mentioned: 'Mentioned by Name',
+      category: 'Category Mentioned',
+      not_mentioned: 'Not Mentioned',
+    };
+
+    card.innerHTML = `
+      <span class="result-card__platform">${escapeHtml(data.platformName)}</span>
+      <span class="result-card__status result-card__status--${data.score}">
+        ${statusLabels[data.score] || data.score}
+      </span>
+      <button class="result-card__toggle" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden; this.textContent = this.nextElementSibling.hidden ? 'Show AI response ▸' : 'Hide response ▾';">
+        Show AI response ▸
+      </button>
+      <div class="result-card__response" hidden>${escapeHtml(data.response)}</div>
+    `;
+  }
+
+  function updateResultCardError(data) {
+    const promptIndex = findPromptIndex(data.prompt);
+    const cardId = `result-${promptIndex}-${data.source}`;
+    const card = document.getElementById(cardId);
+    if (!card) return;
+
+    card.classList.remove('result-card--loading');
+    card.innerHTML = `
+      <span class="result-card__platform">${escapeHtml(data.source)}</span>
+      <span class="result-card__status result-card__status--error">Could Not Check</span>
+      <span class="result-card__error-reason" style="font-size:0.8rem;color:var(--color-gray-500);">${escapeHtml(data.reason)}</span>
+    `;
+  }
+
+  // Track prompts for index lookup
+  let scanPrompts = [];
+  const originalSubmit = form.onsubmit;
+
+  // Monkey-patch: store prompts on submit
+  const origListener = form.addEventListener;
+  // We'll use a simpler approach: store prompts when building skeleton
+  const _buildResultsSkeleton = buildResultsSkeleton;
+  // Actually, let's just use a global
+  // We already set scanPrompts in buildResultsSkeleton — let me fix this
+
+  // Override buildResultsSkeleton to store prompts
+  const origBuild = buildResultsSkeleton;
+
+  function findPromptIndex(prompt) {
+    // Find which prompt group this result belongs to
+    const groups = resultsGrid.querySelectorAll('.prompt-group__prompt');
+    for (let i = 0; i < groups.length; i++) {
+      // Compare removing quotes and trimming
+      const groupPrompt = groups[i].textContent.replace(/^"|"$/g, '');
+      if (groupPrompt === prompt) return i;
+    }
+    return 0; // fallback
+  }
+
+  // =============================================
+  // SHOW SUMMARY
+  // =============================================
+  function showSummary(mentionedCount, totalChecks) {
+    document.getElementById('summary-score').textContent = mentionedCount;
+    document.getElementById('summary-total').textContent = totalChecks;
+
+    const pct = totalChecks > 0 ? (mentionedCount / totalChecks) * 100 : 0;
+    const summaryText = document.getElementById('summary-text');
+
+    if (pct >= 70) {
+      summaryText.textContent =
+        "Great visibility! Your business is showing up in most AI responses. There may still be room to improve consistency across platforms.";
+    } else if (pct >= 30) {
+      summaryText.textContent =
+        "Your business has some AI visibility, but there's room to improve. Optimizing your online presence can help AI assistants recommend you more consistently.";
+    } else {
+      summaryText.textContent =
+        "AI assistants aren't recommending your business yet. This is common — most local businesses haven't optimized for AI visibility. The good news: getting ahead of this now puts you in front of competitors.";
+    }
+
+    resultsSummary.hidden = false;
+    resultsCta.hidden = false;
+  }
+
+  // =============================================
+  // ERROR DISPLAY
+  // =============================================
+  function showScanError(message) {
+    resultsGrid.innerHTML = `
+      <div style="text-align:center;padding:var(--space-2xl);background:var(--color-white);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);">
+        <p style="color:#991b1b;font-weight:600;margin-bottom:var(--space-sm);">Scan Error</p>
+        <p style="color:var(--color-gray-700);margin-bottom:var(--space-lg);">${escapeHtml(message)}</p>
+        <button class="btn btn--secondary" onclick="document.getElementById('scan-again-btn').click()">Try Again</button>
+      </div>
+    `;
+  }
+
+  // =============================================
+  // HELPERS
+  // =============================================
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+</script>
