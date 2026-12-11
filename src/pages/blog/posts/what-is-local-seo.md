@@ -1,5 +1,5 @@
 ---
-layout: ../post-layout.astro
+layout: ../../../layouts/BlogPost.astro
 title: "What Local SEO Actually Means for a Small Business in Nampa"
 date: "2026-12-10"
 excerpt: "Local SEO isn't a mystery. It's a checklist. Here's what it actually means when someone says your business needs better local search visibility."

@@ -1,6 +1,6 @@
 ---
 // src/layouts/BlogPost.astro — Layout for individual blog posts
-import Layout from '../../layouts/Layout.astro';
+import Layout from './Layout.astro';
 
 const { frontmatter } = Astro.props;
 const formattedDate = new Date(frontmatter.date).toLocaleDateString('en-US', {
