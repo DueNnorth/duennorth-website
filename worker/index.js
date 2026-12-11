@@ -121,6 +121,24 @@ async function handleScanner(request, env) {
       })
   );
 
+  // Google Places — requires GOOGLE_PLACES_API_KEY
+  napChecks.push(
+    checkGooglePlaces(napContext, env)
+      .then((result) => {
+        napCounters.total++;
+        if (result.status === "match") napCounters.matches++;
+        else if (result.status === "mismatch") napCounters.mismatches++;
+        else if (result.status === "not_found") napCounters.notFound++;
+        else napCounters.errors++;
+        return sendEvent(result.status === "could_not_check" ? "nap-error" : "nap-result", result);
+      })
+      .catch((err) => {
+        napCounters.total++;
+        napCounters.errors++;
+        return sendEvent("nap-error", { source: "google", sourceName: "Google", reason: err.message || "Lookup failed" });
+      })
+  );
+
   // TomTom — requires TOMTOM_API_KEY
   napChecks.push(
     checkTomTom(napContext, env)
@@ -515,6 +533,68 @@ async function checkNominatim(ctx) {
   return {
     source: "nominatim",
     sourceName: "OpenStreetMap",
+    status: result.status,
+    found,
+    expected,
+    mismatches: result.mismatches,
+  };
+}
+
+// ---- Google Places (New) — requires GOOGLE_PLACES_API_KEY ----
+async function checkGooglePlaces(ctx, env) {
+  if (!env.GOOGLE_PLACES_API_KEY) {
+    return { source: "google", sourceName: "Google", status: "could_not_check", reason: "API key not configured" };
+  }
+
+  const textQuery = `${ctx.businessName} ${ctx.city} ${ctx.state}`;
+
+  const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": env.GOOGLE_PLACES_API_KEY,
+      "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.nationalPhoneNumber",
+    },
+    body: JSON.stringify({
+      textQuery,
+      pageSize: 5,
+    }),
+  });
+
+  if (!res.ok) throw new Error(`Google Places ${res.status}`);
+  const data = await res.json();
+  const places = data.places || [];
+
+  let best = null;
+  for (const p of places) {
+    const pName = p.displayName?.text || "";
+    if (napNameMatch(pName, ctx.businessName)) {
+      best = p;
+      break;
+    }
+  }
+
+  if (!best) {
+    return { source: "google", sourceName: "Google", status: "not_found" };
+  }
+
+  const found = {
+    name: best.displayName?.text || "",
+    address: best.formattedAddress || "",
+    phone: best.nationalPhoneNumber || "",
+  };
+
+  const expected = {
+    name: ctx.businessName,
+    address: ctx.address ? `${ctx.address}, ${ctx.city}, ${ctx.state}` : "",
+    phone: ctx.phone,
+  };
+
+  const result = compareNap(found, expected);
+
+  return {
+    source: "google",
+    sourceName: "Google",
     status: result.status,
     found,
     expected,
